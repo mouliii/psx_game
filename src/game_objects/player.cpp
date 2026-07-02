@@ -161,7 +161,9 @@ void Player::Attack(Character *character)
 void Player::ShootProjectile()
 {
     projectile.pos = pos;
+    projectile.startPos = pos;
     projectile.dir = aimDir;
+    projectile.maxDistance = 150;
     scene->SpawnProjectile(projectile);
     currentCooldown = 60;
 }

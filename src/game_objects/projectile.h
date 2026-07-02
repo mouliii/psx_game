@@ -5,7 +5,7 @@
 
 #include "game_objects/character.h"
 #include "game_systems/animation.h"
-#include "core_systems/primitives/textured_quad.h"
+#include "core_systems/primitives.h"
 
 // projectile specific struct
 
@@ -20,7 +20,7 @@ public:
     void Draw(int layer) override;
     void Attack(Character* character) override;
     void TakeDamage(int16_t amount) override;
-private:
+public:
     bool alive = true;
     uint16_t nPierced = 0;
     uint16_t maxPiercing = 1;

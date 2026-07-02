@@ -4,7 +4,7 @@
 #include "game_objects/character.h"
 #include "core_systems/gamepad.h"
 #include "game_objects/projectile.h"
-#include "core_systems/primitives/textured_quad.h"
+#include "core_systems/primitives.h"
 
 
 class Player : public Character

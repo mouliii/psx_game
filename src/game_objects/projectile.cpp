@@ -9,7 +9,7 @@ void Projectile::Setup(Texture *tex, const psyqo::Vec2 pos, const psyqo::Vec2 di
     Initialize(tex, pos, size, anim, stats);
     this->maxDistance = maxDistance;
     this->maxPiercing = maxPiercing;
-    this->startPos = pos;
+    //this->startPos = pos;
     sprite.texture = tex;
     sprite.size = {16,16};
     sprite.uv = {{8*16,0},{16,16}};
@@ -19,13 +19,16 @@ void Projectile::Update()
 {
     pos += dir * stats.speed;
     psyqo::Vec2 dPos = pos - startPos;
-    int16_t curDistance = (dPos.x.integer() * dPos.x.integer()) + (dPos.y.integer() * dPos.y.integer());
+    // add 0.5?
+    uint16_t curDistance = (dPos.x.integer() * dPos.x.integer()) + (dPos.y.integer() * dPos.y.integer());
     if (curDistance > (maxDistance * maxDistance))
     {
         alive = false;
     }
     sprite.position = pos;
+    sprite.dirNormalized = dir;
     anim.Update();
+    sprite.uv = anim.GetFrame();
 }
 
 void Projectile::Draw(int layer)

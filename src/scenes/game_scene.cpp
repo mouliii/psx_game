@@ -92,9 +92,18 @@ void GameScene::Update()
     {
         e.Update(player.pos);
     }
-    for (Projectile& p : projectiles)
+    for (size_t i = 0; i < projectiles.size(); )
     {
-        p.Update();
+        if (projectiles[i].alive)
+        {
+            projectiles[i].Update();
+            i++;
+        }
+        else
+        {
+            eastl::swap(projectiles[i], projectiles.back());
+            projectiles.pop_back();
+        }
     }
 }
 

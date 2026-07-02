@@ -148,24 +148,32 @@ void Graphics::DrawTexturedQuad(const TexturedQuad &quad, uint16_t otEntry)
     tPage.set(quad.texture->colorMode);
     texQuad.primitive.clutIndex = clutIndex;
     texQuad.primitive.tpage = tPage;
-    texQuad.primitive.pointA = {screenPos.x, screenPos.y};
-    texQuad.primitive.pointB = {static_cast<int16_t>(screenPos.x + quad.size.x), screenPos.y};
-    texQuad.primitive.pointC = {screenPos.x, static_cast<int16_t>(screenPos.y + quad.size.y)};
-    texQuad.primitive.pointD = {static_cast<int16_t>(screenPos.x + quad.size.x), static_cast<int16_t>(screenPos.y + quad.size.y)};
+    //texQuad.primitive.pointA = {screenPos.x, screenPos.y};
+    //texQuad.primitive.pointB = {static_cast<int16_t>(screenPos.x + quad.size.x), screenPos.y};
+    //texQuad.primitive.pointC = {screenPos.x, static_cast<int16_t>(screenPos.y + quad.size.y)};
+    //texQuad.primitive.pointD = {static_cast<int16_t>(screenPos.x + quad.size.x), static_cast<int16_t>(screenPos.y + quad.size.y)};
     texQuad.primitive.uvA = psyqo::PrimPieces::UVCoords({static_cast<uint8_t>(quad.uv.pos.x), static_cast<uint8_t>(quad.uv.pos.y)});
     texQuad.primitive.uvB = psyqo::PrimPieces::UVCoords({static_cast<uint8_t>(quad.uv.pos.x + quad.uv.size.x), static_cast<uint8_t>(quad.uv.pos.y)});
     texQuad.primitive.uvC = psyqo::PrimPieces::UVCoordsPadded({static_cast<uint8_t>(quad.uv.pos.x), static_cast<uint8_t>(quad.uv.pos.y + quad.uv.size.y)});
     texQuad.primitive.uvD = psyqo::PrimPieces::UVCoordsPadded({static_cast<uint8_t>(quad.uv.pos.x + quad.uv.size.x), static_cast<uint8_t>(quad.uv.pos.y + quad.uv.size.y)});
     texQuad.primitive.setColor(quad.color);
-    psyqo::Vec2 pivotPos = {quad.position.x + quad.size.x / 2, quad.position.y + quad.size.y / 2};
 
-    if (quad.angle != 0)
-    {
-        //texQuad.primitive.pointA = mouli::RotatePoint(texQuad.primitive.pointA, pivotPos, quad.angle);
-        //texQuad.primitive.pointB = mouli::RotatePoint(texQuad.primitive.pointB, pivotPos, quad.angle);
-        //texQuad.primitive.pointC = mouli::RotatePoint(texQuad.primitive.pointC, pivotPos, quad.angle);
-        //texQuad.primitive.pointD = mouli::RotatePoint(texQuad.primitive.pointD, pivotPos, quad.angle);
-    }
+    const int16_t halfWidth = quad.size.x / 2;
+    const int16_t halfHeight = quad.size.y / 2;
+    const psyqo::Vec2 centerPos = {psyqo::FixedPoint<>(screenPos.x,0) + halfWidth, psyqo::FixedPoint<>(screenPos.y,0) + halfHeight};
+    const psyqo::Vec2 forwardVec = quad.dirNormalized;
+    const psyqo::Vec2 rightVec = { -forwardVec.y, forwardVec.x };
+
+    psyqo::Vec2 a = centerPos - (forwardVec * halfWidth) - (rightVec * halfHeight);
+    psyqo::Vec2 b = centerPos + (forwardVec * halfWidth) - (rightVec * halfHeight);
+    psyqo::Vec2 c = centerPos - (forwardVec * halfWidth) + (rightVec * halfHeight);
+    psyqo::Vec2 d = centerPos + (forwardVec * halfWidth) + (rightVec * halfHeight);
+
+    texQuad.primitive.pointA = {(int16_t)a.x.integer(), (int16_t)a.y.integer()};
+    texQuad.primitive.pointB = {(int16_t)b.x.integer(), (int16_t)b.y.integer()};
+    texQuad.primitive.pointC = {(int16_t)c.x.integer(), (int16_t)c.y.integer()};
+    texQuad.primitive.pointD = {(int16_t)d.x.integer(), (int16_t)d.y.integer()};
+
     m_orderingTables[m_parity].insert(texQuad, otEntry);
 }
 

@@ -12,7 +12,7 @@
     #include "psyqo/bump-allocator.hh"
     #include "asset_manager.h"
     #include "../game_systems/camera.h"
-    #include "core_systems/primitives/textured_quad.h"
+    #include "core_systems/primitives.h"
 
     //#include "../player/player.h"
 // INFO: psyqo::Fragments::FixedFragment<psyqo::Prim::Sprite16x16, MAX_TILES>
