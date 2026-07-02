@@ -27,4 +27,5 @@ public:
     int16_t maxDistance;
     psyqo::Vec2 startPos;
     TexturedQuad sprite;
+    eastl::vector<Character*> piercedEnemies;
 };

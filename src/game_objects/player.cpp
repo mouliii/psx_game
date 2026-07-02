@@ -147,9 +147,11 @@ void Player::HandleAnalogPad()
 void Player::SetupProjectile(Projectile projectile)
 {
     this->projectile = projectile;
-    projectile.stats.speed = 2;
-    projectile.stats.damage = 15;
-    projectile.group = ALLIES;
+    this->projectile.stats.speed = 2;
+    this->projectile.stats.damage = stats.damage;
+    this->projectile.maxDistance = 150;
+    this->projectile.maxPiercing = 1;
+    this->projectile.group = ALLIES;
 }
 
 void Player::Attack(Character *character)
@@ -163,7 +165,6 @@ void Player::ShootProjectile()
     projectile.pos = pos;
     projectile.startPos = pos;
     projectile.dir = aimDir;
-    projectile.maxDistance = 150;
     scene->SpawnProjectile(projectile);
     currentCooldown = 60;
 }

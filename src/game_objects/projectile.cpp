@@ -2,6 +2,7 @@
 
 Projectile::~Projectile()
 {
+    piercedEnemies.clear();
 }
 
 void Projectile::Setup(Texture *tex, const psyqo::Vec2 pos, const psyqo::Vec2 dir, const psyqo::Vertex size, const Animation anim, const Stats &stats, const int16_t maxDistance, const uint16_t maxPiercing)
@@ -40,12 +41,17 @@ void Projectile::Draw(int layer)
 
 void Projectile::Attack(Character *character)
 {
-    character->TakeDamage(stats.damage);
-    if (nPierced > maxPiercing)
+    if (eastl::find(piercedEnemies.begin(), piercedEnemies.end(), character) == piercedEnemies.end())
     {
-        alive = false;
+        character->TakeDamage(stats.damage);
+        nPierced++;
+        if (nPierced > maxPiercing)
+        {
+            alive = false;
+        }
+        piercedEnemies.emplace_back(character);
     }
-    nPierced++;
+    
 }
 
 void Projectile::TakeDamage(int16_t amount)

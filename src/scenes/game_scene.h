@@ -20,6 +20,7 @@
 #include "game_objects/enemy.h"
 #include "game_objects/projectile.h"
 #include "core_systems/rng.h"
+#include "game_systems/collider.h"
 
 class GameScene: public psyqo::Scene
 {
@@ -40,4 +41,5 @@ private:
     Tilemap* tilemap;
     unsigned timer;
     uint32_t period;
+    Collider collider;
 };

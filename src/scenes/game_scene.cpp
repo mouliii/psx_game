@@ -14,7 +14,7 @@ void GameScene::start(Scene::StartReason reason)
     Texture* playerTex = AssetManager::Instance().GetTexture("ARCHER.TIM;1", gpu());
     psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(playerTex);
     Animation anim{(uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5};
-    player.Initialize(playerTex, {100,150}, {16,16}, anim, {.health = 100, .damage = 10, .speed = 1.5});
+    player.Initialize(playerTex, {100,150}, {16,16}, anim, {.health = 100, .damage = 70, .speed = 1.5});
     player.scene = this;
     Projectile proj;
     Animation projAnim{8*16, 0, 16, 16, 2, 3 };
@@ -85,26 +85,52 @@ void GameScene::Draw()
 
 void GameScene::Update()
 {
+    // PLAYER
     player.Update();
     camera.pos = player.pos;
+    // PROJECTILES
+    for (size_t i = 0; i < projectiles.size();)
+    {
+        projectiles[i].Update();
 
-    for (Enemy& e : enemies)
-    {
-        e.Update(player.pos);
-    }
-    for (size_t i = 0; i < projectiles.size(); )
-    {
-        if (projectiles[i].alive)
+        const psyqo::Vec2 projPos = projectiles[i].pos;
+        const int16_t radius = 16;
+        for (size_t j = 0; j < enemies.size(); j++)
         {
-            projectiles[i].Update();
-            i++;
+            bool hit = collider.CircleToCircle(projPos, radius, enemies[j].pos, radius);
+            if (hit)
+            {
+                projectiles[i].Attack(&enemies[j]);
+                if (!projectiles[i].alive)
+                {
+                    break;
+                }
+            }
         }
-        else
+        if (!projectiles[i].alive)
         {
             eastl::swap(projectiles[i], projectiles.back());
             projectiles.pop_back();
         }
+        else{
+            i++;
+        }
     }
+    // ENEMIES
+    for (size_t i = 0; i < enemies.size(); )
+    {
+        if (enemies[i].alive)
+        {
+            enemies[i].Update(&player);
+            i++;
+        }
+        else
+        {
+            eastl::swap(enemies[i], enemies.back());
+            enemies.pop_back();
+        }
+    }
+
 }
 
 void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)

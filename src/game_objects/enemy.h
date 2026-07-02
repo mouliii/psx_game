@@ -14,12 +14,13 @@
 #include "game_systems/animation.h"
 #include "game_objects/character.h"
 
+
 class Enemy : public Character
 {
 public:
     Enemy();
     ~Enemy();
-    void Update(const psyqo::Vec2& target);
+    void Update(Character* player);
     void Draw(int layer) override;
     // TODO: projectile
     void Attack(Character* character) override;

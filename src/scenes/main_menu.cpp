@@ -10,8 +10,9 @@ MainMenuScene::MainMenuScene()
     mainMenu.AddItem("Play", [this](){StartGame();}, nullptr);
     mainMenu.AddItem("Sub menu", {}, &subMenu);
     subMenu.pos = {95+20,120};
-    subMenu.AddItem("Controller test", {}, nullptr);
-    subMenu.AddItem("Sub menu 2", {}, nullptr);
+    subMenu.AddItem("Controller test - NYI", {}, nullptr);
+    subMenu.AddItem("Sub text 2", {}, nullptr);
+    subMenu.AddItem("Sub text 3", {}, nullptr);
     menuStack.push_back(&mainMenu);
 }
 
@@ -75,7 +76,7 @@ void MainMenuScene::Draw()
     // banner right
     Graphics::Instance().DrawTexturedQuad(AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu()), {bannerPos.x + 160, bannerPos.y}, {32,32}, {{4*16,6*16},{32,32}}, 3);
     // game name
-    Graphics::Instance().DrawText({bannerPos.x + 24, bannerPos.y + 8}, {255,255,255}, "GAME NAME: The game");
+    Graphics::Instance().DrawText({bannerPos.x + 24, bannerPos.y + 8}, {255,255,255}, "Mörököllin aarre");
 
     auto* tex = AssetManager::Instance().GetTexture("AWESOME.TIM;1", gpu());
     auto uv = Graphics::Instance().GetTextureUV(tex);

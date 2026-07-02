@@ -10,14 +10,14 @@ Enemy::Enemy()
 Enemy::~Enemy()
 {}
 
-void Enemy::Update(const psyqo::Vec2& target)
+void Enemy::Update(Character* player)
 {
     if (currentCooldown > 0)
     {
         currentCooldown--;
     }
     dir = {0,0};
-    const psyqo::Vec2 deltaPos = target - pos;
+    const psyqo::Vec2 deltaPos = player->pos - pos;
     const int32_t distSq = deltaPos.x.integer() * deltaPos.x.integer() + deltaPos.y.integer() * deltaPos.y.integer();
 
     if (distSq > (threshold * threshold))
@@ -27,9 +27,8 @@ void Enemy::Update(const psyqo::Vec2& target)
         dir = {dirVecNorm.x, dirVecNorm.y};
         pos += dir * stats.speed;
     }
-    else
-    {
-        // melee attack
+    else{
+        Attack(player);
     }
 
     if (dir.x != 0){
