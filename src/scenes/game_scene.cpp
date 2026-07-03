@@ -6,11 +6,11 @@ void GameScene::start(Scene::StartReason reason)
     Graphics::Instance().SetActiveCamera(&camera);
     Graphics::Instance().SetActiveFont(AssetManager::Instance().GetTexture("FONT.TIM;1", gpu()));
     Gamepad::Instance().GetGamepad().setOnEvent([this](const psyqo::AdvancedPad::Event& event){InputEvents(event);});
-
+    
     period = 1_s;
     timer = gpu().armPeriodicTimer(period, [this](uint32_t) { SpawnNewEnemies(); });
     mouli::random::rngSeed = gpu().now();
-
+    
     Texture* playerTex = AssetManager::Instance().GetTexture("ARCHER.TIM;1", gpu());
     psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(playerTex);
     Animation anim{(uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5};
@@ -24,13 +24,27 @@ void GameScene::start(Scene::StartReason reason)
     tilemap = new Tilemap(AssetManager::Instance().GetTexture("TILEMAP.TIM;1", gpu()), AssetManager::Instance().dataStore);
     enemies.reserve(100);
     projectiles.reserve(100);
+    
+    pauseMenu.SetTile("PAUSED");
+    pauseMenu.pos = {90, 60};
+    deathMenu.SetTile("died");
+    deathMenu.pos = {90,120};
+    deathMenu.AddItem("Retry", [this](){StartNewGame();}, nullptr);
+    deathMenu.AddItem("Quit to main menu", [this](){ReturnToMainMenu();}, nullptr);
+    auto* tex = AssetManager::Instance().GetTexture("AWESOME.TIM;1", gpu());
+    auto uvs = Graphics::Instance().GetTextureUV(tex);
+    cursor = TexturedQuad{.position={0,0}, .size={16, 16}, .texture=AssetManager::Instance().GetTexture("AWESOME.TIM;1", gpu()), .uv={uvs,{64,64}}};
+
+    drawFunc = [this](){DrawGame();};
+    updateFunc = [this](){UpdateGame();};
+    gameState = GAME_STATE::GAMING;
 }
 
 // #define MEASURE_PERFORMANCE
 
 void GameScene::frame()
 {
-    // testaa softmath sqrt vs gte
+    // in future test CPU math vs GTE
 #ifdef MEASURE_PERFORMANCE
     // We can measure and display the performance of the demo, which is useful when optimizing.
     torusDemo.m_font.chainprintf(gpu(), {{.x = 2, .y = 2}}, {{.r = 0xff, .g = 0xff, .b = 0xff}}, "FPS: %i", gpu().getRefreshRate() / frameDiff);
@@ -65,10 +79,15 @@ void GameScene::teardown(Scene::TearDownReason reason)
 
 void GameScene::Draw()
 {
+    drawFunc();
+}
+
+void GameScene::DrawGame()
+{
+    Graphics::Instance().DrawCircle({0,0}, 32, 16);
+    ui.Draw(&player, &camera);
     Graphics::Instance().DrawText({32,32}, psyqo::Color{255,255,255}, "Hello world \n lol %d\nlul\nxD", 1337);
-    static uint8_t rValue = 0;
-    Graphics::Instance().DrawText({camera.pos.x - mouli::graphics::SCREEN_WIDTH / 2 + 10, camera.pos.y - mouli::graphics::SCREEN_HEIGHT / 2 + 10}, psyqo::Color{rValue,255,255}, "Fixed text");
-    rValue++;
+    //Graphics::Instance().DrawText({camera.pos.x - mouli::graphics::SCREEN_WIDTH / 2 + 10, camera.pos.y - mouli::graphics::SCREEN_HEIGHT / 2 + 10}, psyqo::Color{255,255,255}, "Fixed text");
     for (Projectile& p : projectiles)
     {
         p.Draw(3);
@@ -80,14 +99,51 @@ void GameScene::Draw()
     player.Draw(3);
     tilemap->DrawForeground(Graphics::Instance(), &camera, 2);
     tilemap->DrawBackground(Graphics::Instance(), &camera);
-    Graphics::Instance().SubmitOT();
+}
+
+void GameScene::DrawDeathScreen()
+{
+    const psyqo::Vec2 pos = camera.GetCameraCenter() + menuStack.back()->pos;
+    menuStack.back()->Draw(camera);
+    Graphics::Instance().DrawText(pos + psyqo::Vec2(32,-26), {240,0,0}, "YOU DIED");
+    Texture* tex = AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu());
+    Graphics::Instance().DrawTexturedQuad(TexturedQuad{.position= pos + psyqo::Vec2(-10,-30), .size={10*16, 64}, .texture=tex, .uv={{16, 9 *16},{16,16}}}, 0);
+    DrawGame();
 }
 
 void GameScene::Update()
 {
+    updateFunc();
+    //switch (gameState)
+    //{
+    //case GAME_STATE::GAMING:
+    //    UpdateGame();
+    //    break;
+    //case GAME_STATE::PAUSE:
+    //    UpdatePaused();
+    //    break;
+    //case GAME_STATE::DED:
+    //    UpdateDeathScreen();
+    //    break;
+    //
+    //default:
+    //    break;
+    //}
+}
+
+void GameScene::UpdateGame()
+{
     // PLAYER
     player.Update();
     camera.pos = player.pos;
+    //TODO: Bounds
+    if (!player.alive)
+    {
+        GameOver();
+        return;
+    }
+    
+    
     // PROJECTILES
     for (size_t i = 0; i < projectiles.size();)
     {
@@ -130,11 +186,63 @@ void GameScene::Update()
             enemies.pop_back();
         }
     }
+}
 
+void GameScene::UpdatePaused()
+{
+    Graphics::Instance().DrawText({camera.pos.x - mouli::graphics::SCREEN_WIDTH / 2 + (112 + 4*16), camera.pos.y - mouli::graphics::SCREEN_HEIGHT / 2 + 50}, psyqo::Color{255,255,0}, "PAUSED");
+}
+
+void GameScene::UpdateDeathScreen()
+{
+    cursor.position = menuStack.back()->GetSelectedPosition() - psyqo::Vec2(20, 0);
 }
 
 void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
 {
+    if (event.type == psyqo::AdvancedPad::Event::ButtonPressed && event.button == psyqo::AdvancedPad::Start)
+    {
+        if (gamePaused){
+            gameState = GAME_STATE::GAMING;
+            updateFunc = [this](){UpdateGame();};
+            gamePaused = false;
+            timer = gpu().armPeriodicTimer(period, [this](uint32_t) { SpawnNewEnemies(); });
+        }
+        else{
+            gameState = GAME_STATE::PAUSE;
+            updateFunc = [this](){UpdatePaused();};
+            gamePaused = true;
+            gpu().cancelTimer(timer);
+        }
+    }
+
+    if (menuStack.empty())
+    {
+        return;
+    }
+    
+    auto action = menuStack.back()->Update(event);
+    
+    switch (action)
+    {
+    case MenuAction::ACTION:
+        // executed in menu object
+        break;
+    case MenuAction::PUSH:
+        menuStack.push_back(menuStack.back()->GetSelectedMenu());
+        break;
+    case MenuAction::POP:
+        if (menuStack.size() > 1)
+        {
+            menuStack.pop_back();
+        }
+        break;
+    case MenuAction::NONE:
+        /* code */
+        break;
+    default:
+        break;
+    }
 }
 
 void GameScene::SpawnNewEnemies()
@@ -212,4 +320,34 @@ void GameScene::SpawnNewEnemies()
 void GameScene::SpawnProjectile(const Projectile projectile)
 {
     projectiles.push_back(projectile);
+}
+
+void GameScene::GameOver()
+{
+    menuStack.push_back(&deathMenu);
+    updateFunc = [this](){UpdateDeathScreen();};
+    drawFunc = [this](){DrawDeathScreen();};
+    gameState = GAME_STATE::DED;
+    gpu().cancelTimer(timer);
+}
+
+void GameScene::StartNewGame()
+{
+    using namespace psyqo::timer_literals;
+    player.pos = {100,150};
+    player.stats = {.health = 100, .damage = 70, .speed = 1.5};
+    player.alive = true;
+    enemies.clear();
+    projectiles.clear();
+    period = 1_s;
+    timer = gpu().armPeriodicTimer(period, [this](uint32_t) { SpawnNewEnemies(); });
+    updateFunc = [this](){UpdateGame();};
+    drawFunc =[this](){DrawGame();};
+    gameState = GAME_STATE::GAMING;
+    menuStack.pop_back();
+}
+
+void GameScene::ReturnToMainMenu()
+{
+    popScene();
 }

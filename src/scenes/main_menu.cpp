@@ -3,47 +3,41 @@
 #include "psyqo/alloc.h"
 #include "EASTL/memory.h"
 
-MainMenuScene::MainMenuScene()
-    : mainMenu("root"), subMenu("Sub menu")
-{
-    mainMenu.pos = {95+20,120};
-    mainMenu.AddItem("Play", [this](){StartGame();}, nullptr);
-    mainMenu.AddItem("Sub menu", {}, &subMenu);
-    subMenu.pos = {95+20,120};
-    subMenu.AddItem("Controller test - NYI", {}, nullptr);
-    subMenu.AddItem("Sub text 2", {}, nullptr);
-    subMenu.AddItem("Sub text 3", {}, nullptr);
-    menuStack.push_back(&mainMenu);
-}
-
 void MainMenuScene::start(Scene::StartReason reason)
 {
-    selectorPos = {95,120};
-    firstRowPos = {95+20,120};
-    menuIndex = 0;
-    nMenuElements = 2;
-    switch (reason)
+    //selectorPos = {95,120};
+    //firstRowPos = {95+20,120};
+    //menuIndex = 0;
+    //nMenuElements = 2;
+    if (reason == StartReason::Create)
     {
-        case StartReason::Create:
+        mainMenu.SetTile("root");
+        mainMenu.pos = {95+20,120};
+        mainMenu.AddItem("Play", [this](){StartGame();}, nullptr);
+        mainMenu.AddItem("Sub menu", {}, &subMenu);
+        subMenu.SetTile("Sub menu");
+        subMenu.pos = {95+20,120};
+        subMenu.AddItem("Controller test - NYI", {}, nullptr);
+        subMenu.AddItem("Sub text 2", {}, nullptr);
+        subMenu.AddItem("Sub text 3", {}, nullptr);
+        menuStack.push_back(&mainMenu);
+    }
+    
+
+    if (hackyResumeToGame)
+    {
+        Gamepad::Instance().GetGamepad().setOnEvent(nullptr);
+        hackyResumeToGame = false;
+        gameScene = new GameScene();
+        pushScene(gameScene);
+    }
+    else
+    {
+        Graphics::Instance().SetActiveCamera(&camera);
+        Gamepad::Instance().GetGamepad().setOnEvent([this](psyqo::AdvancedPad::Event event)
         {
-            //Graphics::Instance().SetActiveFont(AssetManager::Instance().GetTexture("FONT.TIM;1", gpu()));
-            Graphics::Instance().SetActiveCamera(&camera);
-            Gamepad::Instance().GetGamepad().setOnEvent([this](psyqo::AdvancedPad::Event event)
-            {
-                ButtonEvents(event);
-            });
-        }
-        break;
-        case StartReason::Resume:
-        {
-            // TODO: not work if quitting to main menu from game
-            gameScene = new GameScene();
-            Graphics::Instance().EndFrame();
-            pushScene(gameScene);
-        }
-        break;
-    default:
-        break;
+            ButtonEvents(event);
+        });
     }
 }
 
@@ -84,7 +78,7 @@ void MainMenuScene::Draw()
     selectorPos.x -= 20;
     Graphics::Instance().DrawTexturedQuad(tex, selectorPos, {16,16}, {uv,{64,64}}, 3);
 
-    menuStack.back()->Draw();
+    menuStack.back()->Draw(camera);   
 }
 
 void MainMenuScene::Update()
@@ -96,6 +90,7 @@ void MainMenuScene::StartGame()
     AssetManager::Instance().filesToLoad = {"ARCHER.TIM;1", "TILEMAP.TIM;1", "MAP1.MAP;1", "SPRITES.TIM;1"};
     loadScene = new LoadingScreenScene();
     pushScene(loadScene);
+    hackyResumeToGame = true;
 }
 
 void MainMenuScene::ButtonEvents(const psyqo::AdvancedPad::Event& event)

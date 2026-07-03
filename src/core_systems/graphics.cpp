@@ -212,13 +212,22 @@ void Graphics::DrawSprite16x16(const Texture *texture, const psyqo::Vec2 pos, co
     m_orderingTables[m_parity].insert(sprite, otEntry);
 }
 
+void Graphics::DrawRectangle(const psyqo::Rect rect, uint16_t otEntry, psyqo::Color color)
+{
+    auto& colorRect = m_primitiveBuffers[m_parity].allocateFragment<psyqo::Prim::FastFill>();
+    colorRect.primitive.setColor(color);
+    colorRect.primitive.rect = rect;
+    m_orderingTables[m_parity].insert(colorRect, otEntry);
+}
+
 void Graphics::DrawLine(const psyqo::Vec2 start, const psyqo::Vec2 end, psyqo::Color color, uint16_t otEntry)
 {
     auto& line = m_primitiveBuffers[m_parity].allocateFragment<psyqo::Prim::Line>();
-    line.primitive.pointA = {(int16_t)start.x.integer(), (int16_t)start.y.integer()};
-    line.primitive.pointB = {(int16_t)end.x.integer(),   (int16_t)end.y.integer()};
+    auto screenPosStart = GetScreenCoords(start);
+    auto screenPosEnd = GetScreenCoords(end);
+    line.primitive.pointA = {screenPosStart.x, screenPosStart.y};
+    line.primitive.pointB = {screenPosEnd.x, screenPosEnd.y};
     line.primitive.setColor(color);
-
     m_orderingTables[m_parity].insert(line, otEntry);
 }
 
@@ -227,18 +236,17 @@ void Graphics::DrawCircle(const psyqo::Vec2 pos, const uint16_t radius, const ui
     using namespace psyqo::trig_literals;
     psyqo::Vec2 prevPos;
     psyqo::Angle step = 2.0_pi / segments;
-    auto screenPos = GetScreenCoords(pos);
     //
-    prevPos.x = screenPos.x + (mouli::trig.cos(0.0_pi) * radius);
-    prevPos.y = screenPos.y + (mouli::trig.sin(0.0_pi) * radius);
+    prevPos.x = pos.x + (mouli::trig.cos(0.0_pi) * radius);
+    prevPos.y = pos.y + (mouli::trig.sin(0.0_pi) * radius);
     //
     for (int i = 1; i <= segments; ++i)
     {
         psyqo::Angle angle = step * i;
 
         psyqo::Vec2 nextPos;
-        nextPos.x = screenPos.x + (mouli::trig.cos(angle) * radius);
-        nextPos.y = screenPos.y + (mouli::trig.sin(angle) * radius);
+        nextPos.x = pos.x + (mouli::trig.cos(angle) * radius);
+        nextPos.y = pos.y + (mouli::trig.sin(angle) * radius);
 
         DrawLine(prevPos, nextPos, color, otEntry);
 

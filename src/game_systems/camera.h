@@ -10,6 +10,7 @@ public:
     Camera2D(psyqo::Vec2 pos);
 public:
     psyqo::Vec2 pos;
+    psyqo::Vec2 GetCameraCenter();
     static constexpr psyqo::Vertex CAMERA_OFFSET = {160,120};
     // viewport size
     // zoom

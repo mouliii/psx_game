@@ -10,6 +10,7 @@ void Character::Initialize(Texture *tex, const psyqo::Vec2 pos, const psyqo::Ver
     this->size = size;
     this->anim = anim;
     this->stats = stats;
+    this->stats.maxHealth = this->stats.health;
 }
 
 void Character::Update()

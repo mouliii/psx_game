@@ -1,8 +1,8 @@
 #include "menu_object.h"
 
-MenuObject::MenuObject(eastl::string_view menuTitle)
-    : menuTitle(menuTitle)
+void MenuObject::SetTile(eastl::string_view menuTitle)
 {
+    this->menuTitle = menuTitle;
 }
 
 MenuAction MenuObject::Update(const psyqo::AdvancedPad::Event &event)
@@ -47,11 +47,11 @@ MenuAction MenuObject::Update(const psyqo::AdvancedPad::Event &event)
     return MenuAction::NONE;
 }
 
-void MenuObject::Draw()
+void MenuObject::Draw(Camera2D& camera)
 {
     for (size_t i = 0; i < items.size(); i++)
     {
-        Graphics::Instance().DrawText(GetItemPosition(i), {255,255,255}, items[i].name.begin());
+        Graphics::Instance().DrawText(camera.GetCameraCenter() + GetItemPosition(i), {255,255,255}, items[i].name.begin());
     }
 }
 

@@ -1,14 +1,10 @@
 #pragma once
 #include "common/syscalls/syscalls.h"
 #include "psyqo/application.hh"
-#include "psyqo/font.hh"
 #include "psyqo/gpu.hh"
 #include "psyqo/scene.hh"
-#include "psyqo/coroutine.hh"
 #include "psyqo/primitives.hh"
-#include "psyqo/task.hh"
 #include "psyqo/fragments.hh"
-//#include "psyqo/trigonometry.hh"
 #include "core_systems/trig.h"
 
 #include "core_systems/graphics.h"
@@ -21,18 +17,28 @@
 #include "game_objects/projectile.h"
 #include "core_systems/rng.h"
 #include "game_systems/collider.h"
+#include "game_systems/ui.h"
+#include "game_systems/menu_object.h"
 
 class GameScene: public psyqo::Scene
 {
+    enum class GAME_STATE{GAMING, PAUSE, DED};
 public:
     void start(Scene::StartReason reason) override;
     void frame() override;
     void teardown(Scene::TearDownReason reason) override;
     void Draw();
+    void DrawGame();
+    void DrawDeathScreen();
     void Update();
+    void UpdateGame();
+    void UpdatePaused();
+    void UpdateDeathScreen();
     void InputEvents(const psyqo::AdvancedPad::Event& event);
     void SpawnNewEnemies();
     void SpawnProjectile(const Projectile projectile);
+    void StartNewGame();
+    void ReturnToMainMenu();
 private:
     Camera2D camera = Camera2D({Camera2D::CAMERA_OFFSET.x,Camera2D::CAMERA_OFFSET.y});
     Player player;
@@ -42,4 +48,13 @@ private:
     unsigned timer;
     uint32_t period;
     Collider collider;
+    UI ui;
+    GAME_STATE gameState;
+    eastl::function<void()> updateFunc;
+    eastl::function<void()> drawFunc;
+    bool gamePaused = false;
+    MenuObject pauseMenu;
+    MenuObject deathMenu;
+    eastl::vector<MenuObject*> menuStack;
+    TexturedQuad cursor;
 };

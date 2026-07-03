@@ -5,6 +5,7 @@
 
 #include "core_systems/graphics.h"
 #include "core_systems/gamepad.h"
+#include "game_systems/camera.h"
 
 class MenuObject;
 enum MenuAction {NONE, POP, PUSH, ACTION};
@@ -19,9 +20,10 @@ struct MenuItem
 class MenuObject
 {
 public:
-    MenuObject(eastl::string_view menuTitle);
+    MenuObject()= default;
+    void SetTile(eastl::string_view menuTitle);
     MenuAction Update(const psyqo::AdvancedPad::Event& event);
-    void Draw();
+    void Draw(Camera2D& camera);
     void AddItem(eastl::string_view name, eastl::function<void()> callback, MenuObject* childMenu);
     void RemoveItem();
     const psyqo::Vec2 GetItemPosition(int index);

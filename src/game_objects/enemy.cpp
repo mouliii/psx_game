@@ -28,7 +28,9 @@ void Enemy::Update(Character* player)
         pos += dir * stats.speed;
     }
     else{
-        Attack(player);
+        if (currentCooldown <= 0){
+            Attack(player);
+        }
     }
 
     if (dir.x != 0){
@@ -56,7 +58,7 @@ void Enemy::Attack(Character* character)
 {
     // if constexpr melee/ranged
     character->TakeDamage(stats.damage);
-    currentCooldown = 60;
+    currentCooldown = attackCooldown;
 }
 
 void Enemy::TakeDamage(int16_t amount)

@@ -50,11 +50,18 @@ void Player::Update()
         }
     }
 
-    if (dir.x != 0){
+    if (aimDir.x != 0){
         anim.ResumeAnimation();
-        lastFacing = dir.x.integer();
+        lastFacing = aimDir.x.integer();
     }else{
-        anim.PauseAnimation();
+        if (dir.x != 0){
+            anim.ResumeAnimation();
+            lastFacing = dir.x.integer();
+        }
+        else{
+            anim.PauseAnimation();
+        }
+        
     }
     anim.Update();
 }
@@ -75,7 +82,6 @@ void Player::Draw(int layer)
         reticle.position += dp;
         //reticle.angle = 
         Graphics::Instance().DrawTexturedQuad(reticle, layer);
-        Graphics::Instance().DrawCircle({pos.x, pos.y}, 6, 5);
     }
 }
 
@@ -166,7 +172,7 @@ void Player::ShootProjectile()
     projectile.startPos = pos;
     projectile.dir = aimDir;
     scene->SpawnProjectile(projectile);
-    currentCooldown = 60;
+    currentCooldown = attackCooldown;
 }
 
 void Player::TakeDamage(int16_t amount)

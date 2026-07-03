@@ -21,7 +21,6 @@ class LoadingScreenScene;
 class MainMenuScene: public psyqo::Scene
 {
 public:
-    MainMenuScene();
     void start(Scene::StartReason reason) override;
     void frame() override;
     void teardown(Scene::TearDownReason reason) override;
@@ -39,6 +38,7 @@ public:
     int16_t lastPressedButton = 0;
     GameScene* gameScene;
     LoadingScreenScene* loadScene;
+    bool hackyResumeToGame = false;
 
     MenuObject mainMenu;
     MenuObject subMenu;

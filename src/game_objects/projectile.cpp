@@ -45,7 +45,7 @@ void Projectile::Attack(Character *character)
     {
         character->TakeDamage(stats.damage);
         nPierced++;
-        if (nPierced > maxPiercing)
+        if (nPierced >= maxPiercing)
         {
             alive = false;
         }
