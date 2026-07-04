@@ -5,7 +5,7 @@ UI::UI()
     texture = AssetManager::Instance().GetTexture("SPRITES.TIM;1", Graphics::Instance().GPU());
 }
 
-void UI::Draw(const Character* player, const Camera2D* camera)
+void UI::Draw(const Player* player, const Camera2D* camera)
 {
     const int16_t amountOfHpBars = 4;
     const psyqo::Vec2 offset = {20,20};
@@ -24,4 +24,5 @@ void UI::Draw(const Character* player, const Camera2D* camera)
     Graphics::Instance().DrawTexturedQuad(texture, screenSpace + psyqo::Vec2{16,0}, {16 * amountOfHpBars, 16}, {{1*16, 5*16},{16,16}});
     // hp right
     Graphics::Instance().DrawTexturedQuad(texture, screenSpace + psyqo::Vec2{16 * (amountOfHpBars + 1), 0}, {16,16}, {{2*16, 5*16},{16,16}});
+    Graphics::Instance().DrawText(screenSpace + psyqo::Vec2(180,0), {255,255,255}, "Coins: %d", player->money);
 }

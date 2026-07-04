@@ -20,6 +20,8 @@
 #include "game_systems/ui.h"
 #include "game_systems/menu_object.h"
 #include "game_objects/enemy_maker.h"
+#include "game_objects/chest.h"
+#include "game_objects/coin.h"
 
 class GameScene: public psyqo::Scene
 {
@@ -67,4 +69,6 @@ private:
     eastl::vector<MenuObject*> menuStack;
     TexturedQuad cursor;
     EnemyMaker enemyMaker;
+    Chest chest;
+    eastl::vector<Coin> coins;
 };

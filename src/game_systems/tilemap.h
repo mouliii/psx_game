@@ -15,6 +15,8 @@ public:
     void DrawBackground(Graphics& gfx, Camera2D* cam, int layer = 5);
     void DrawForeground(Graphics& gfx, Camera2D* cam, int layer = 5);
     Texture* tileSheet;
+    // map rect in pixels
+    psyqo::Vertex GetExtents(){return psyqo::Vertex{(int16_t)(mapWidth*16), (int16_t)(mapHeight*16)};};
 private:
     static constexpr uint8_t TILEMAP_ID = 125;
     static constexpr uint8_t TM_VERSION = 3;

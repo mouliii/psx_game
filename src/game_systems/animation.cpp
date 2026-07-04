@@ -11,7 +11,7 @@ Animation::Animation(uint16_t vramX, uint16_t vramY, uint16_t width, uint16_t he
     }
 }
 
-void Animation::Update()
+void Animation::Update(bool loop)
 {
     if (paused)
     {
@@ -25,7 +25,16 @@ void Animation::Update()
         curFrame++;
         if(curFrame >= nFrames)
         {
-            curFrame = 0;
+            if (loop){
+                curFrame = 0;
+            }
+            else{
+                paused = true;
+                finished = true;
+                curFrame = 0;
+                framesElapsed = 0;
+            }
+            
         }
     }
 }
@@ -38,6 +47,7 @@ void Animation::PauseAnimation()
 void Animation::ResumeAnimation()
 {
     paused = false;
+    finished = false;
 }
 
 void Animation::ReverseAnimation()

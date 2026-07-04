@@ -20,6 +20,8 @@ public:
     void Attack(Character* character) override;
     void ShootProjectile();
     void TakeDamage(int16_t amount) override;
+public:
+    uint16_t money = 0;
 private:
     psyqo::Vec2 aimDir;
     bool shooting = false;
