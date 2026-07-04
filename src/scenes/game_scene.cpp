@@ -7,14 +7,21 @@ void GameScene::start(Scene::StartReason reason)
     Graphics::Instance().SetActiveFont(AssetManager::Instance().GetTexture("FONT.TIM;1", gpu()));
     Gamepad::Instance().GetGamepad().setOnEvent([this](const psyqo::AdvancedPad::Event& event){InputEvents(event);});
     
-    period = 1_s;
-    timer = gpu().armPeriodicTimer(period, [this](uint32_t) { SpawnNewEnemies(); });
+    spawnPeriod = 1_s;
+    wavePeriod = 3_s;
+    spawnTimer = gpu().armPeriodicTimer(spawnPeriod, [this](uint32_t) { SpawnNewEnemies(); });
+    //waveTimer = gpu().armTimer(wavePeriod, [this](uint32_t) { SpawnNewEnemies(); });
+    //gpu().pauseTimer(waveTimer);
+    waveStartCost = 10;
+    waveBudjet = waveStartCost;
+    waveCostUpPerRound = 2;
+    currentWave = 0;
     mouli::random::rngSeed = gpu().now();
     
     Texture* playerTex = AssetManager::Instance().GetTexture("ARCHER.TIM;1", gpu());
     psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(playerTex);
     Animation anim{(uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5};
-    player.Initialize(playerTex, {100,150}, {16,16}, anim, {.health = 100, .damage = 70, .speed = 1.5});
+    player.Initialize(playerTex, {100,150}, {16,16}, anim, {.health = 200, .damage = 70, .speed = 1.5});
     player.scene = this;
     Projectile proj;
     Animation projAnim{8*16, 0, 16, 16, 2, 3 };
@@ -24,6 +31,11 @@ void GameScene::start(Scene::StartReason reason)
     tilemap = new Tilemap(AssetManager::Instance().GetTexture("TILEMAP.TIM;1", gpu()), AssetManager::Instance().dataStore);
     enemies.reserve(100);
     projectiles.reserve(100);
+    enemyMaker.SetupEnemies();
+    Enemy e1 = enemyMaker.CraftEnemy((EnemyId)0);
+    e1.scene = this;
+    e1.pos = {-100,0};
+    enemies.emplace_back(e1);
     
     pauseMenu.SetTile("PAUSED");
     pauseMenu.pos = {90, 60};
@@ -71,6 +83,8 @@ void GameScene::teardown(Scene::TearDownReason reason)
         break;
     case TearDownReason::Destroy:
         delete tilemap;
+        Graphics::Instance().GPU().cancelTimer(spawnTimer);
+        Graphics::Instance().GPU().cancelTimer(waveTimer);
         break;
     default:
         break;
@@ -105,6 +119,7 @@ void GameScene::DrawDeathScreen()
 {
     const psyqo::Vec2 pos = camera.GetCameraCenter() + menuStack.back()->pos;
     menuStack.back()->Draw(camera);
+    Graphics::Instance().DrawTexturedQuad(cursor, 0);
     Graphics::Instance().DrawText(pos + psyqo::Vec2(32,-26), {240,0,0}, "YOU DIED");
     Texture* tex = AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu());
     Graphics::Instance().DrawTexturedQuad(TexturedQuad{.position= pos + psyqo::Vec2(-10,-30), .size={10*16, 64}, .texture=tex, .uv={{16, 9 *16},{16,16}}}, 0);
@@ -142,8 +157,6 @@ void GameScene::UpdateGame()
         GameOver();
         return;
     }
-    
-    
     // PROJECTILES
     for (size_t i = 0; i < projectiles.size();)
     {
@@ -173,6 +186,11 @@ void GameScene::UpdateGame()
         }
     }
     // ENEMIES
+    if (enemies.empty())
+    {
+        SpawnNewWave();
+    }
+    
     for (size_t i = 0; i < enemies.size(); )
     {
         if (enemies[i].alive)
@@ -206,13 +224,13 @@ void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
             gameState = GAME_STATE::GAMING;
             updateFunc = [this](){UpdateGame();};
             gamePaused = false;
-            timer = gpu().armPeriodicTimer(period, [this](uint32_t) { SpawnNewEnemies(); });
+            spawnTimer = gpu().armPeriodicTimer(spawnPeriod, [this](uint32_t) { SpawnNewEnemies(); });
         }
         else{
             gameState = GAME_STATE::PAUSE;
             updateFunc = [this](){UpdatePaused();};
             gamePaused = true;
-            gpu().cancelTimer(timer);
+            gpu().cancelTimer(spawnTimer);
         }
     }
 
@@ -222,7 +240,6 @@ void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
     }
     
     auto action = menuStack.back()->Update(event);
-    
     switch (action)
     {
     case MenuAction::ACTION:
@@ -247,59 +264,29 @@ void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
 
 void GameScene::SpawnNewEnemies()
 {
+    if (waveBudjet <= 0)
+    {
+        waveTimer = gpu().armTimer(gpu().now() + wavePeriod, [this](uint32_t) { SpawnNewWave(); });
+        gpu().pauseTimer(spawnTimer);
+        return;
+    }
+    
     if (enemies.size() >= 100)
     {
         return;
     }
-    int16_t randEnemy = mouli::random::GetRandom() % 4;
     Enemy newEnemy;
-    Texture* tex = AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu());
-    newEnemy.scene = this;
-    
-    psyqo::Kernel::assert(tex != nullptr, "Texture is null pointer at create new enemy");
-
-    switch (randEnemy)
+    while (true)
     {
-    case 0:
-    {
-        // chicken
-        psyqo::Vertex texUV = Graphics::Instance().GetTextureUV(tex);
-        texUV.y += 16;
-        Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 2, 3};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 35, .damage = 10, .speed = 2});
-    }
-    break;
-    case 1:
-    {
-        // bat
-        psyqo::Vertex texUV = Graphics::Instance().GetTextureUV(tex);
-        texUV.y += 3 * 16;
-        texUV.x += 8 * 16;
-        Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 4, 5};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 20, .damage = 5, .speed = 3.5});
-    }
-    break;
-    case 2:
-    {
-        // scarab
-        psyqo::Vertex texUV = Graphics::Instance().GetTextureUV(tex);
-        texUV.y += 4 * 16;
-        texUV.x += 4 * 16;
-        Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 4, 5};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 65, .damage = 10, .speed = 1});
-    }
-    break;
-    case 3:
-    {
-        // werewolf
-        psyqo::Vertex texUV = Graphics::Instance().GetTextureUV(tex);
-        texUV.y += 1 * 16;
-        texUV.x += 8 * 16;
-        Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 4, 5};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 80, .damage = 15, .speed = 1.5});
-    }
-    default:
-        break;
+        uint16_t randEnemy = mouli::random::GetRandom() % (enemyMaker.NumberOfEnemies() - 1);
+        uint16_t enemyCost = enemyMaker.GetCostOfEnemy((EnemyId)randEnemy);
+        if (enemyCost <= waveBudjet)
+        {
+            waveBudjet -= enemyCost;
+            newEnemy = enemyMaker.CraftEnemy((EnemyId)randEnemy);
+            newEnemy.scene = this;
+            break;
+        }
     }
     // randomize which side then offset
     // or circle
@@ -317,6 +304,15 @@ void GameScene::SpawnNewEnemies()
     enemies.push_back(newEnemy);
 }
 
+void GameScene::SpawnNewWave()
+{
+    waveBudjet = waveStartCost + currentWave * waveCostUpPerRound;
+    psyqo::FixedPoint<2> newPeriod = psyqo::FixedPoint<2>(spawnPeriod,0) * 0.97;
+    spawnPeriod = newPeriod.integer();
+    gpu().changeTimerPeriod(spawnTimer, spawnPeriod, true);
+    gpu().resumeTimer(spawnTimer);
+}
+
 void GameScene::SpawnProjectile(const Projectile projectile)
 {
     projectiles.push_back(projectile);
@@ -328,7 +324,8 @@ void GameScene::GameOver()
     updateFunc = [this](){UpdateDeathScreen();};
     drawFunc = [this](){DrawDeathScreen();};
     gameState = GAME_STATE::DED;
-    gpu().cancelTimer(timer);
+    gpu().cancelTimer(spawnTimer);
+    gpu().cancelTimer(waveTimer);
 }
 
 void GameScene::StartNewGame()
@@ -339,8 +336,8 @@ void GameScene::StartNewGame()
     player.alive = true;
     enemies.clear();
     projectiles.clear();
-    period = 1_s;
-    timer = gpu().armPeriodicTimer(period, [this](uint32_t) { SpawnNewEnemies(); });
+    spawnPeriod = 1_s;
+    spawnTimer = gpu().armPeriodicTimer(spawnPeriod, [this](uint32_t) { SpawnNewEnemies(); });
     updateFunc = [this](){UpdateGame();};
     drawFunc =[this](){DrawGame();};
     gameState = GAME_STATE::GAMING;

@@ -19,6 +19,7 @@
 #include "game_systems/collider.h"
 #include "game_systems/ui.h"
 #include "game_systems/menu_object.h"
+#include "game_objects/enemy_maker.h"
 
 class GameScene: public psyqo::Scene
 {
@@ -36,7 +37,9 @@ public:
     void UpdateDeathScreen();
     void InputEvents(const psyqo::AdvancedPad::Event& event);
     void SpawnNewEnemies();
+    void SpawnNewWave();
     void SpawnProjectile(const Projectile projectile);
+    void GameOver();
     void StartNewGame();
     void ReturnToMainMenu();
 private:
@@ -45,8 +48,14 @@ private:
     eastl::vector<Enemy> enemies;
     eastl::vector<Projectile> projectiles;
     Tilemap* tilemap;
-    unsigned timer;
-    uint32_t period;
+    unsigned spawnTimer;
+    unsigned waveTimer;
+    uint32_t spawnPeriod;
+    uint32_t wavePeriod;
+    uint16_t waveStartCost;
+    uint16_t waveBudjet;
+    uint16_t waveCostUpPerRound;
+    uint16_t currentWave; 
     Collider collider;
     UI ui;
     GAME_STATE gameState;
@@ -57,4 +66,5 @@ private:
     MenuObject deathMenu;
     eastl::vector<MenuObject*> menuStack;
     TexturedQuad cursor;
+    EnemyMaker enemyMaker;
 };
