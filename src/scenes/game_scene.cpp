@@ -46,6 +46,11 @@ void GameScene::start(Scene::StartReason reason)
     auto* tex = AssetManager::Instance().GetTexture("AWESOME.TIM;1", gpu());
     auto uvs = Graphics::Instance().GetTextureUV(tex);
     cursor = TexturedQuad{.position={0,0}, .size={16, 16}, .texture=AssetManager::Instance().GetTexture("AWESOME.TIM;1", gpu()), .uv={uvs,{64,64}}};
+    storeMenu.pos = {90, 120};
+    storeMenu.SetTile("store");
+    storeMenu.AddItem("Store not yet implemented", nullptr, nullptr);
+    storeMenu.AddItem("Damage 1 : 20 coins", nullptr, nullptr);
+    storeMenu.AddItem("Speed  2 : 20 coins", nullptr, nullptr);
 
     drawFunc = [this](){DrawGame();};
     updateFunc = [this](){UpdateGame();};
@@ -134,6 +139,16 @@ void GameScene::DrawDeathScreen()
     DrawGame();
 }
 
+void GameScene::DraweStoreScreen()
+{
+    const psyqo::Vec2 pos = camera.GetCameraCenter() + menuStack.back()->pos;
+    menuStack.back()->Draw(camera);
+    Graphics::Instance().DrawTexturedQuad(cursor, 0);
+    Texture* tex = AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu());
+    Graphics::Instance().DrawTexturedQuad(TexturedQuad{.position= pos + psyqo::Vec2(-10,-30), .size={10*16, 64}, .texture=tex, .uv={{16, 9 *16},{16,16}}}, 0);
+    DrawGame();
+}
+
 void GameScene::Update()
 {
     updateFunc();
@@ -176,7 +191,13 @@ void GameScene::UpdateGame()
     psyqo::Vec2 chestPosCenter = chest.pos + psyqo::Vec2(8,8);
     if (collider.CircleToCircle(playerPosCenter, radius, chestPosCenter, radius))
     {
-        // TODO: !!!!!!
+        inStore = true;
+        menuStack.push_back(&storeMenu);
+        updateFunc = [this](){UpdateStoreScreen();};
+        drawFunc = [this](){DraweStoreScreen();};
+        uint32_t chestXpos = mouli::random::GetRandom() % tilemap->GetExtents().x; 
+        uint32_t chestYpos = mouli::random::GetRandom() % tilemap->GetExtents().y;
+        chest.pos = {psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))};
     }
     
     }
@@ -259,6 +280,11 @@ void GameScene::UpdateDeathScreen()
     cursor.position = camera.GetCameraCenter() + menuStack.back()->GetSelectedPosition() - psyqo::Vec2(20, 0);
 }
 
+void GameScene::UpdateStoreScreen()
+{
+    cursor.position = camera.GetCameraCenter() + menuStack.back()->GetSelectedPosition() - psyqo::Vec2(20, 0);
+}
+
 void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
 {
     if (event.type == psyqo::AdvancedPad::Event::ButtonPressed && event.button == psyqo::AdvancedPad::Start)
@@ -276,6 +302,16 @@ void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
             gpu().cancelTimer(spawnTimer);
         }
     }
+    if (inStore)
+    {
+        if (event.type == psyqo::AdvancedPad::Event::ButtonPressed && event.button == psyqo::AdvancedPad::Triangle)
+        {
+            inStore = false;
+            updateFunc = [this](){UpdateGame();};
+            drawFunc = [this](){DrawGame();};
+        }
+    }
+    
 
     if (menuStack.empty())
     {

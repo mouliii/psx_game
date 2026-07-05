@@ -79,6 +79,16 @@ void Graphics::DrawText(const psyqo::Vec2 pos, const psyqo::Color color, const c
             charPos.x = pos.x;
             continue;
         }
+        else if (glyph == -74)
+        {
+            printf("ööööö\n");
+        }
+        else if (glyph == -92)
+        {
+            printf("ääääää\n");
+        }
+        
+        
         glyph -= 32;
 
         int16_t uvx = uvBase.x + (glyph % 16) * 16;

@@ -71,6 +71,8 @@ void MainMenuScene::Draw()
     Graphics::Instance().DrawTexturedQuad(AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu()), {bannerPos.x + 160, bannerPos.y}, {32,32}, {{4*16,6*16},{32,32}}, 3);
     // game name
     Graphics::Instance().DrawText({bannerPos.x + 24, bannerPos.y + 8}, {255,255,255}, "Mörököllin aarre");
+    //printf("ö on: %d\n", int8_t('ö')); // -74
+    //printf("ä on: %d\n", int8_t('ä')); // -92
 
     auto* tex = AssetManager::Instance().GetTexture("AWESOME.TIM;1", gpu());
     auto uv = Graphics::Instance().GetTextureUV(tex);

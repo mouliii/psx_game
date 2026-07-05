@@ -33,10 +33,12 @@ public:
     void Draw();
     void DrawGame();
     void DrawDeathScreen();
+    void DraweStoreScreen();
     void Update();
     void UpdateGame();
     void UpdatePaused();
     void UpdateDeathScreen();
+    void UpdateStoreScreen();
     void InputEvents(const psyqo::AdvancedPad::Event& event);
     void SpawnNewEnemies();
     void SpawnNewWave();
@@ -64,8 +66,10 @@ private:
     eastl::function<void()> updateFunc;
     eastl::function<void()> drawFunc;
     bool gamePaused = false;
+    bool inStore = false;
     MenuObject pauseMenu;
     MenuObject deathMenu;
+    MenuObject storeMenu;
     eastl::vector<MenuObject*> menuStack;
     TexturedQuad cursor;
     EnemyMaker enemyMaker;

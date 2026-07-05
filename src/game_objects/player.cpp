@@ -107,6 +107,29 @@ void Player::HandleDigitalPad()
         psyqo::SoftMath::normalizeVec3(&dirNormalized);
         dir = {dirNormalized.x, dirNormalized.y};
     }
+    if (pad.isButtonPressed(psyqo::AdvancedPad::Pad::Pad1a, psyqo::AdvancedPad::Button::Triangle)){
+        aimDir.y = -1;
+    }
+    if (pad.isButtonPressed(psyqo::AdvancedPad::Pad::Pad1a, psyqo::AdvancedPad::Button::Cross)){
+        aimDir.y = 1;
+    }
+    if (pad.isButtonPressed(psyqo::AdvancedPad::Pad::Pad1a, psyqo::AdvancedPad::Button::Square)){
+        aimDir.x = -1;
+    }
+    if (pad.isButtonPressed(psyqo::AdvancedPad::Pad::Pad1a, psyqo::AdvancedPad::Button::Circle)){
+        aimDir.x = 1;
+    }
+    len = (aimDir.x * aimDir.x) + (aimDir.y * aimDir.y);
+    if (len != 0 )
+    {
+        psyqo::Vec3 dirNormalized = psyqo::Vec3{aimDir.x, aimDir.y, 0};
+        psyqo::SoftMath::normalizeVec3(&dirNormalized);
+        aimDir = {dirNormalized.x, dirNormalized.y};
+        shooting = true;
+    }
+    else{
+        shooting = false;
+    }
 }
 
 void Player::HandleAnalogPad()
