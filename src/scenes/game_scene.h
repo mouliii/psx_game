@@ -23,6 +23,8 @@
 #include "game_objects/chest.h"
 #include "game_objects/coin.h"
 
+// TODO: PUSH POP game state
+
 class GameScene: public psyqo::Scene
 {
     enum class GAME_STATE{GAMING, PAUSE, DED};

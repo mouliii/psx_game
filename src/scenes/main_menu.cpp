@@ -18,7 +18,7 @@ void MainMenuScene::start(Scene::StartReason reason)
         subMenu.SetTile("Sub menu");
         subMenu.pos = {95+20,120};
         subMenu.AddItem("Controller test - NYI", {}, nullptr);
-        subMenu.AddItem("Sub text 2", {}, nullptr);
+        subMenu.AddItem("Test Scene", [this](){StartTestGame();}, nullptr);
         subMenu.AddItem("Sub text 3", {}, nullptr);
         menuStack.push_back(&mainMenu);
     }
@@ -30,6 +30,12 @@ void MainMenuScene::start(Scene::StartReason reason)
         hackyResumeToGame = false;
         gameScene = new GameScene();
         pushScene(gameScene);
+    }
+    else if(hackyResumeToTest){
+        Gamepad::Instance().GetGamepad().setOnEvent(nullptr);
+        hackyResumeToTest = false;
+        testScene = new TestScene();
+        pushScene(testScene);
     }
     else
     {
@@ -93,6 +99,14 @@ void MainMenuScene::StartGame()
     loadScene = new LoadingScreenScene();
     pushScene(loadScene);
     hackyResumeToGame = true;
+}
+
+void MainMenuScene::StartTestGame()
+{
+    AssetManager::Instance().filesToLoad = {"ARCHER.TIM;1", "TILEMAP.TIM;1", "MAP1.MAP;1", "SPRITES.TIM;1"};
+    loadScene = new LoadingScreenScene();
+    pushScene(loadScene);
+    hackyResumeToTest = true;
 }
 
 void MainMenuScene::ButtonEvents(const psyqo::AdvancedPad::Event& event)

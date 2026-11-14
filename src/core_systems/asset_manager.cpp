@@ -188,7 +188,7 @@ Texture* AssetManager::GetTexture(eastl::string_view fileName, psyqo::GPU &gpu)
             return &textures[i];
         }
     }
-    
+    printf("fuq'd. sizeof %i, file: %s", sizeof(textures), fileName);
     return nullptr;
 }
 

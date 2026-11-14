@@ -53,6 +53,8 @@ void Animation::ResumeAnimation()
 void Animation::ReverseAnimation()
 {
 }
+
+// UVs
 psyqo::Rect &Animation::GetFrame()
 {
     return frames[curFrame];

@@ -13,6 +13,7 @@
 #include "game_systems/camera.h"
 #include "scenes/game_scene.h"
 #include "scenes/loading_screen.h"
+#include "scenes/test_scene.h"
 #include "game_systems/menu_object.h"
 
 class GameScene;
@@ -27,6 +28,7 @@ public:
     void Draw();
     void Update();
     void StartGame();
+    void StartTestGame();
     void ButtonEvents(const psyqo::AdvancedPad::Event& event);
 public:
     Camera2D camera = Camera2D({Camera2D::CAMERA_OFFSET.x,Camera2D::CAMERA_OFFSET.y});
@@ -37,8 +39,10 @@ public:
     uint16_t nMenuElements;
     int16_t lastPressedButton = 0;
     GameScene* gameScene;
+    TestScene* testScene;
     LoadingScreenScene* loadScene;
     bool hackyResumeToGame = false;
+    bool hackyResumeToTest = false;
 
     MenuObject mainMenu;
     MenuObject subMenu;

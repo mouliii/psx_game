@@ -1,0 +1,129 @@
+#include "player2.h"
+#include "core_systems/gamepad.h"
+
+Player2::Player2()
+{
+    stats.health = 100;
+    stats.maxHealth = 100;
+    stats.damage = 10;
+    stats.speed = 2.0;
+
+    body.speed = stats.speed;
+
+    texture = AssetManager::Instance().GetTexture("ARCHER.TIM;1", Graphics::Instance().GPU());
+    psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(texture);
+    anim = {(uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5};
+
+    reticle.size = {16,16};
+    reticle.texture = AssetManager::Instance().GetTexture("SPRITES.TIM;1", Graphics::Instance().GPU());
+    reticle.uv = {{10*16, 0}, {16,16}};
+}
+
+Player2::~Player2()
+{
+}
+
+void Player2::Update()
+{
+    UpdateInput();
+    body.Update();
+    UpdateAnimation();
+}
+
+void Player2::UpdateInput()
+{
+    const auto pad = Gamepad::Instance().GetGamepad();
+    
+    //if (pad.getPadType(psyqo::AdvancedPad::Pad::Pad1a) == pad.DigitalPad)
+    //{
+    //    HandleDigitalPad();
+    //}
+    if (pad.getPadType(psyqo::AdvancedPad::Pad::Pad1a) == pad.AnalogPad)
+    {
+        HandleAnalogPad();
+    }
+    
+    //if (shooting)
+    //{
+    //    if (currentCooldown <= 0){
+    //        //ShootProjectile();
+    //    }
+    //}
+}
+
+void Player2::UpdateAnimation()
+{
+    if (aimDir.x != 0){
+        anim.ResumeAnimation();
+        lastFacing = aimDir.x.integer();
+    }else{
+        if (body.dir.x != 0){
+            anim.ResumeAnimation();
+            lastFacing = body.dir.x.integer();
+        }
+        else{
+            anim.PauseAnimation();
+        }
+        
+    }
+    anim.Update();
+}
+
+void Player2::HandleAnalogPad()
+{
+    const auto pad = Gamepad::Instance().GetGamepad();
+    psyqo::FixedPoint axisRX{(int32_t)pad.getAdc(psyqo::AdvancedPad::Pad::Pad1a, 0), int32_t{0}};
+    psyqo::FixedPoint axisRY{(int32_t)pad.getAdc(psyqo::AdvancedPad::Pad::Pad1a, 1), int32_t{0}};
+    psyqo::FixedPoint axisLX{(int32_t)pad.getAdc(psyqo::AdvancedPad::Pad::Pad1a, 2), int32_t{0}};
+    psyqo::FixedPoint axisLY{(int32_t)pad.getAdc(psyqo::AdvancedPad::Pad::Pad1a, 3), int32_t{0}};
+    psyqo::Vec2 leftStick;
+    psyqo::Vec2 rightStick;
+    rightStick.x = (axisRX  / 255) * 2 - 1;
+    rightStick.y = (axisRY  / 255) * 2 - 1;
+    leftStick.x =  (axisLX  / 255) * 2 - 1;
+    leftStick.y =  (axisLY  / 255) * 2 - 1;
+    //printf("LX: %d, LY: %d\n", leftStick.x.raw(), leftStick.y.raw());
+    body.dir = {0,0};
+    aimDir = {0,0};
+
+    /* LEFT STICK - MOVEMENT */
+    auto len = leftStick.x * leftStick.x + leftStick.y * leftStick.y;
+    //printf("Len %d\n", len.raw());
+    if(len > (Gamepad::Instance().leftStickDeadZone * Gamepad::Instance().leftStickDeadZone))
+    {
+        psyqo::Vec3 dirNormalized = psyqo::Vec3{leftStick.x, leftStick.y, 0};
+        psyqo::SoftMath::normalizeVec3(&dirNormalized);
+        body.dir = {dirNormalized.x, dirNormalized.y};
+    }
+    /* RIGHT STICK - ATTACK */
+    len = rightStick.x * rightStick.x + rightStick.y * rightStick.y;
+    //if(len > (Gamepad::Instance().rightStickDeadZone * Gamepad::Instance().rightStickDeadZone))
+    //{
+    //    psyqo::Vec3 dirNormalized = psyqo::Vec3{rightStick.x, rightStick.y, 0};
+    //    psyqo::SoftMath::normalizeVec3(&dirNormalized);
+    //    aimDir = {dirNormalized.x, dirNormalized.y};
+    //    shooting = true;
+    //}
+    //else{
+    //    shooting = false;
+    //}
+}
+
+void Player2::Draw(int layer)
+{
+    psyqo::Rect rect = anim.GetFrame();
+    if (lastFacing < 0)
+    {
+        anim.InvertX(rect);
+    }
+    Graphics::Instance().DrawTexturedQuad(texture, body.pos, body.size, rect, layer, color);
+
+    if (shooting)
+    {
+        reticle.position = {body.pos.x, body.pos.y};
+        psyqo::Vec2 dp = {aimDir.x * 35, aimDir.y * 35};
+        reticle.position += dp;
+        //reticle.angle = 
+        Graphics::Instance().DrawTexturedQuad(reticle, layer);
+    }
+}

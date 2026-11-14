@@ -4,6 +4,9 @@
 #include "psyqo/primitives/common.hh"
 #include "psyqo/vector.hh"
 
+// TODO: move camera only in full ints because of tilemap tearing
+// move camera more towards aiming
+
 class Camera2D
 {
 public:

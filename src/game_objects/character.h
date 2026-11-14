@@ -23,7 +23,6 @@ struct Stats
     psyqo::FixedPoint<> speed;
     int16_t cooldownReduction = 0;
 };
-
 enum Group{NOT_SET, ENEMIES, ALLIES};
 
 class GameScene;
