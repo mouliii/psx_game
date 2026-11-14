@@ -1,0 +1,1 @@
+&"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" "./tmd_b.blend" --quiet --python-exit-code 1 --background --python "tmd_export.py" -- "./tmd_.tmd"

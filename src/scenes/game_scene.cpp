@@ -198,6 +198,7 @@ void GameScene::UpdateGame()
         uint32_t chestXpos = mouli::random::GetRandom() % tilemap->GetExtents().x; 
         uint32_t chestYpos = mouli::random::GetRandom() % tilemap->GetExtents().y;
         chest.pos = {psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))};
+        gpu().pauseTimer(spawnTimer);
     }
     
     }
@@ -309,6 +310,7 @@ void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
             inStore = false;
             updateFunc = [this](){UpdateGame();};
             drawFunc = [this](){DrawGame();};
+            gpu().resumeTimer(spawnTimer);
         }
     }
     

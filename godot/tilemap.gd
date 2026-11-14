@@ -23,7 +23,7 @@ func Generate()->void:
 	file.close()
 
 func GenerateBG(file:FileAccess)->void:
-		# id
+	# id
 	file.store_8(125)
 	# version
 	file.store_8(version)

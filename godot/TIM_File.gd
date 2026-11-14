@@ -1,7 +1,7 @@
 @tool
 extends Node
 
-@export_tool_button("generate", "Bake") var act = Generate
+@export_tool_button("Generate", "Bake") var act = Generate
 
 
 func Generate()->void:

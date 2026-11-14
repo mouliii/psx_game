@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b4om5p4621euq"]
+
+[ext_resource type="Script" uid="uid://c0eq20fh7j0o" path="res://license_modder.gd" id="1_d7nti"]
+
+[node name="LicenseModder" type="Node" unique_id=277403802]
+script = ExtResource("1_d7nti")
+binFilePath = "F:/psx_dev/psygo_test/testi/myimage.bin"
+tmdFilePath = "C:/Users/rasan/Desktop/tmd/tmd_.tmd"
+doTest = false
+TEST_LEGIT_GAME_PATH = "F:/ps_emu/pelit/ctr_ntsc/ctr_ntsc.bin"
