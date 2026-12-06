@@ -24,6 +24,7 @@
 #include "game_objects/coin.h"
 
 // TODO: PUSH POP game state
+// and menus
 
 class GameScene: public psyqo::Scene
 {
@@ -53,7 +54,7 @@ private:
     Player player;
     eastl::vector<Enemy> enemies;
     eastl::vector<Projectile> projectiles;
-    Tilemap* tilemap;
+    Tilemap tilemap;
     unsigned spawnTimer;
     unsigned waveTimer;
     uint32_t spawnPeriod;

@@ -23,7 +23,7 @@
         "monitor mountcd myimage.cue",
         "monitor reset shellhalt",
         "load game.elf",
-        "tbreak main",
+        //"tbreak main",
         "continue"
       ]
     }

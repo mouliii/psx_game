@@ -10,8 +10,9 @@ class Tilemap
 {
 struct ForegroundTile;
 public:
-    Tilemap(Texture* tex, psyqo::Buffer<uint8_t>& tilemapData);
+    Tilemap() = default;
     ~Tilemap();
+    void Setup(Texture* tex, psyqo::Buffer<uint8_t>& tilemapData);
     void DrawBackground(Graphics& gfx, Camera2D* cam, int layer = 5);
     void DrawForeground(Graphics& gfx, Camera2D* cam, int layer = 5);
     Texture* tileSheet;

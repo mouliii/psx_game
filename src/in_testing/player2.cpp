@@ -8,8 +8,6 @@ Player2::Player2()
     stats.damage = 10;
     stats.speed = 2.0;
 
-    body.speed = stats.speed;
-
     texture = AssetManager::Instance().GetTexture("ARCHER.TIM;1", Graphics::Instance().GPU());
     psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(texture);
     anim = {(uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5};
@@ -26,7 +24,7 @@ Player2::~Player2()
 void Player2::Update()
 {
     UpdateInput();
-    body.Update();
+    UpdatePhysics();
     UpdateAnimation();
 }
 
@@ -51,15 +49,20 @@ void Player2::UpdateInput()
     //}
 }
 
+void Player2::UpdatePhysics()
+{
+    pos += dir * stats.speed;
+}
+
 void Player2::UpdateAnimation()
 {
     if (aimDir.x != 0){
         anim.ResumeAnimation();
         lastFacing = aimDir.x.integer();
     }else{
-        if (body.dir.x != 0){
+        if (dir.x != 0){
             anim.ResumeAnimation();
-            lastFacing = body.dir.x.integer();
+            lastFacing = dir.x.integer();
         }
         else{
             anim.PauseAnimation();
@@ -83,7 +86,7 @@ void Player2::HandleAnalogPad()
     leftStick.x =  (axisLX  / 255) * 2 - 1;
     leftStick.y =  (axisLY  / 255) * 2 - 1;
     //printf("LX: %d, LY: %d\n", leftStick.x.raw(), leftStick.y.raw());
-    body.dir = {0,0};
+    dir = {0,0};
     aimDir = {0,0};
 
     /* LEFT STICK - MOVEMENT */
@@ -93,7 +96,7 @@ void Player2::HandleAnalogPad()
     {
         psyqo::Vec3 dirNormalized = psyqo::Vec3{leftStick.x, leftStick.y, 0};
         psyqo::SoftMath::normalizeVec3(&dirNormalized);
-        body.dir = {dirNormalized.x, dirNormalized.y};
+        dir = {dirNormalized.x, dirNormalized.y};
     }
     /* RIGHT STICK - ATTACK */
     len = rightStick.x * rightStick.x + rightStick.y * rightStick.y;
@@ -116,11 +119,11 @@ void Player2::Draw(int layer)
     {
         anim.InvertX(rect);
     }
-    Graphics::Instance().DrawTexturedQuad(texture, body.pos, body.size, rect, layer, color);
+    Graphics::Instance().DrawTexturedQuad(texture, pos, size, rect, layer, color);
 
     if (shooting)
     {
-        reticle.position = {body.pos.x, body.pos.y};
+        reticle.position = {pos.x, pos.y};
         psyqo::Vec2 dp = {aimDir.x * 35, aimDir.y * 35};
         reticle.position += dp;
         //reticle.angle = 

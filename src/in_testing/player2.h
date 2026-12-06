@@ -10,31 +10,33 @@
 #include "core_systems/graphics.h"
 #include "game_systems/animation.h"
 
-#include "kinematicbody.h"
+#include "entity.h"
 #include "stats.h"
 
-class Player2
+class Player2 : public Entity
 {
 public:
     Player2();
     ~Player2();
-    void Update();
-    void Draw(int layer);
+    virtual void Update() override;
+    virtual void Draw(int layer) override;
 private: 
     void UpdateInput();
+    void UpdatePhysics();
     void UpdateAnimation();
     void HandleAnalogPad();
 public:
-    uint16_t money = 0;
     bool shooting = false;
+    uint16_t money = 0;
     psyqo::Color color{128,128,128};
-    // Components
     Texture* texture;
-    KinematicBody body;
     Stats2 stats;
+    psyqo::Vec2 pos;
 private:
+    psyqo::Vec2 dir{0,0};
     psyqo::Vec2 aimDir;
     TexturedQuad reticle;
     Animation anim;
     int8_t lastFacing = 0;
+    psyqo::Vertex size{16,16};
 };

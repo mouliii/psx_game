@@ -2,10 +2,14 @@
 #include "EASTL/algorithm.h"
 #include "psyqo/kernel.hh"
 
-Tilemap::Tilemap(Texture* tex, psyqo::Buffer<uint8_t>& tilemapData)
-    :
-    tileSheet(tex)
+Tilemap::~Tilemap()
 {
+    tiles.clear();
+}
+
+void Tilemap::Setup(Texture *tex, psyqo::Buffer<uint8_t> &tilemapData)
+{
+    tileSheet = tex;
     psyqo::Kernel::assert(tex, "Texture is null!");
     uint8_t* pHelper = tilemapData.begin();
     if (*pHelper != TILEMAP_ID)
@@ -54,11 +58,6 @@ Tilemap::Tilemap(Texture* tex, psyqo::Buffer<uint8_t>& tilemapData)
         // TODO multilayer
     }
     
-}
-
-Tilemap::~Tilemap()
-{
-    tiles.clear();
 }
 
 void Tilemap::DrawBackground(Graphics &gfx, Camera2D* cam, int layer)

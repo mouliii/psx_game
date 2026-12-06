@@ -28,7 +28,7 @@ void GameScene::start(Scene::StartReason reason)
     proj.Setup(AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu()), {0,0}, {0,0}, {16,16}, projAnim, {.health = 100, .damage = 10, .speed = 2.0}, 150, 1);
     player.SetupProjectile(proj);
 
-    tilemap = new Tilemap(AssetManager::Instance().GetTexture("TILEMAP.TIM;1", gpu()), AssetManager::Instance().dataStore);
+    tilemap.Setup(AssetManager::Instance().GetTexture("TILEMAP.TIM;1", gpu()), AssetManager::Instance().dataStore);
     enemies.reserve(100);
     projectiles.reserve(100);
     enemyMaker.SetupEnemies();
@@ -55,8 +55,8 @@ void GameScene::start(Scene::StartReason reason)
     drawFunc = [this](){DrawGame();};
     updateFunc = [this](){UpdateGame();};
     gameState = GAME_STATE::GAMING;
-    uint32_t chestXpos = mouli::random::GetRandom() % tilemap->GetExtents().x; 
-    uint32_t chestYpos = mouli::random::GetRandom() % tilemap->GetExtents().y;
+    uint32_t chestXpos = mouli::random::GetRandom() % tilemap.GetExtents().x; 
+    uint32_t chestYpos = mouli::random::GetRandom() % tilemap.GetExtents().y;
     chest.Initilize({psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))});
 }
 
@@ -90,7 +90,6 @@ void GameScene::teardown(Scene::TearDownReason reason)
     
         break;
     case TearDownReason::Destroy:
-        delete tilemap;
         Graphics::Instance().GPU().cancelTimer(spawnTimer);
         Graphics::Instance().GPU().cancelTimer(waveTimer);
         break;
@@ -124,8 +123,8 @@ void GameScene::DrawGame()
         coins[i].Draw(3);
     }
     chest.Draw(3);
-    tilemap->DrawForeground(Graphics::Instance(), &camera, 2);
-    tilemap->DrawBackground(Graphics::Instance(), &camera);
+    tilemap.DrawForeground(Graphics::Instance(), &camera, 2);
+    tilemap.DrawBackground(Graphics::Instance(), &camera);
 }
 
 void GameScene::DrawDeathScreen()
@@ -195,8 +194,8 @@ void GameScene::UpdateGame()
         menuStack.push_back(&storeMenu);
         updateFunc = [this](){UpdateStoreScreen();};
         drawFunc = [this](){DraweStoreScreen();};
-        uint32_t chestXpos = mouli::random::GetRandom() % tilemap->GetExtents().x; 
-        uint32_t chestYpos = mouli::random::GetRandom() % tilemap->GetExtents().y;
+        uint32_t chestXpos = mouli::random::GetRandom() % tilemap.GetExtents().x; 
+        uint32_t chestYpos = mouli::random::GetRandom() % tilemap.GetExtents().y;
         chest.pos = {psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))};
         gpu().pauseTimer(spawnTimer);
     }
@@ -425,8 +424,8 @@ void GameScene::StartNewGame()
     drawFunc =[this](){DrawGame();};
     gameState = GAME_STATE::GAMING;
     menuStack.pop_back();
-    uint32_t chestXpos = mouli::random::GetRandom() % tilemap->GetExtents().x; 
-    uint32_t chestYpos = mouli::random::GetRandom() % tilemap->GetExtents().y;
+    uint32_t chestXpos = mouli::random::GetRandom() % tilemap.GetExtents().x; 
+    uint32_t chestYpos = mouli::random::GetRandom() % tilemap.GetExtents().y;
     chest.pos = {psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))};
 }
 
