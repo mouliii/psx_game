@@ -5,13 +5,6 @@
 #include "EASTL/string_view.h"
 #include "psyqo/bump-allocator.hh"
 
-namespace{
-    constexpr uint16_t SIGNAL_ALIGNMENT = 8;
-    constexpr uint8_t MAX_SIGNALS = 5;
-    constexpr uint16_t SUBSCRIBER_ALIGNMENT = 5;
-    constexpr uint8_t MAX_SUBSCRIBERS = 10;
-
-}
 
 template<typename T>
 struct SignalData
@@ -104,9 +97,12 @@ private:
     ~SignalSystem() = default;
     static SignalSystem* m_instance;
 
+    static constexpr uint16_t SIGNAL_ALIGNMENT = 8;
+    static constexpr uint8_t MAX_SIGNALS = 5;
+    static constexpr uint16_t SUBSCRIBER_ALIGNMENT = 5;
+    static constexpr uint8_t MAX_SUBSCRIBERS = 10;
+
     eastl::fixed_vector<SignalHeader, MAX_SIGNALS, false> signals;
     psyqo::BumpAllocator<SIGNAL_ALIGNMENT * MAX_SIGNALS> signalData;
     psyqo::BumpAllocator<SUBSCRIBER_ALIGNMENT * MAX_SUBSCRIBERS> subscriberData;
-
-    
 };

@@ -79,12 +79,13 @@ void Player2::HandleAnalogPad()
     psyqo::FixedPoint axisRY{(int32_t)pad.getAdc(psyqo::AdvancedPad::Pad::Pad1a, 1), int32_t{0}};
     psyqo::FixedPoint axisLX{(int32_t)pad.getAdc(psyqo::AdvancedPad::Pad::Pad1a, 2), int32_t{0}};
     psyqo::FixedPoint axisLY{(int32_t)pad.getAdc(psyqo::AdvancedPad::Pad::Pad1a, 3), int32_t{0}};
+    // todo vec3?
     psyqo::Vec2 leftStick;
     psyqo::Vec2 rightStick;
-    rightStick.x = (axisRX  / 255) * 2 - 1;
-    rightStick.y = (axisRY  / 255) * 2 - 1;
-    leftStick.x =  (axisLX  / 255) * 2 - 1;
-    leftStick.y =  (axisLY  / 255) * 2 - 1;
+    rightStick.x = (axisRX / 255) * 2 - 1;
+    rightStick.y = (axisRY / 255) * 2 - 1;
+    leftStick.x =  (axisLX / 255) * 2 - 1;
+    leftStick.y =  (axisLY / 255) * 2 - 1;
     //printf("LX: %d, LY: %d\n", leftStick.x.raw(), leftStick.y.raw());
     dir = {0,0};
     aimDir = {0,0};
