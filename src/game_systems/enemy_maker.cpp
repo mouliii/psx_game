@@ -27,7 +27,7 @@ Enemy EnemyMaker::CraftEnemy(EnemyId id)
         psyqo::Vertex texUV = Graphics::Instance().GetTextureUV(tex);
         texUV.y += 16;
         Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 2, 3};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 35, .damage = 10, .speed = 2});
+        newEnemy.Initialize(tex, {{0,0}, {1,0}, {16,16}}, anim, {.health = 35, .damage = 10, .speed = 2});
     }
     break;
     case EnemyId::Bat:
@@ -37,7 +37,7 @@ Enemy EnemyMaker::CraftEnemy(EnemyId id)
         texUV.y += 3 * 16;
         texUV.x += 8 * 16;
         Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 4, 5};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 20, .damage = 5, .speed = 3.0});
+        newEnemy.Initialize(tex, {{0,0}, {1,0}, {16,16}}, anim, {.health = 20, .damage = 5, .speed = 3.0});
     }
     break;
     case EnemyId::Scarab:
@@ -47,7 +47,7 @@ Enemy EnemyMaker::CraftEnemy(EnemyId id)
         texUV.y += 4 * 16;
         texUV.x += 4 * 16;
         Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 4, 5};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 90, .damage = 10, .speed = 1});
+        newEnemy.Initialize(tex, {{0,0}, {1,0}, {16,16}}, anim, {.health = 90, .damage = 10, .speed = 1});
     }
     break;
     case EnemyId::Werewolf:
@@ -57,7 +57,7 @@ Enemy EnemyMaker::CraftEnemy(EnemyId id)
         texUV.y += 1 * 16;
         texUV.x += 8 * 16;
         Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 4, 5};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 75, .damage = 30, .speed = 1.5});
+        newEnemy.Initialize(tex, {{0,0}, {1,0}, {16,16}}, anim, {.health = 75, .damage = 30, .speed = 1.5});
     }
     default:
         psyqo::Kernel::assert(id >= EnemyId::Count, "enemy maker: invalid id at CraftEnemy()");
@@ -66,7 +66,7 @@ Enemy EnemyMaker::CraftEnemy(EnemyId id)
         texUV.y += 3 * 16;
         texUV.x += 8 * 16;
         Animation anim{(uint16_t)texUV.x, (uint16_t)texUV.y, 16, 16, 4, 5};
-        newEnemy.Initialize(tex, {0,0}, {16,16}, anim, {.health = 20, .damage = 5, .speed = 3.5});
+        newEnemy.Initialize(tex, {{0,0}, {1,0}, {16,16}}, anim, {.health = 20, .damage = 5, .speed = 3.5});
         break;
     }
     return newEnemy;

@@ -1,31 +1,31 @@
 #include "enemy.h"
 
-Enemy::Enemy()
-{
-    group = Group::ENEMIES;
-    attackCooldown = 60;
-    currentCooldown = 0;
-}
-
 Enemy::~Enemy()
 {}
 
-void Enemy::Update(Character* player)
+void Enemy::Initialize(Texture *tex, const Transform &xform, const Animation &anim, const Stats &stats)
+{
+    texture = tex;
+    transform = xform;
+    this->anim = anim;
+}
+
+void Enemy::Update(Player* player)
 {
     if (currentCooldown > 0)
     {
         currentCooldown--;
     }
-    dir = {0,0};
-    const psyqo::Vec2 deltaPos = player->pos - pos;
+    transform.dir = {0,0};
+    const psyqo::Vec2 deltaPos = player->transform.pos - transform.pos;
     const int32_t distSq = deltaPos.x.integer() * deltaPos.x.integer() + deltaPos.y.integer() * deltaPos.y.integer();
 
     if (distSq > (threshold * threshold))
     {
         psyqo::Vec3 dirVecNorm{deltaPos.x, deltaPos.y, 0};
         psyqo::SoftMath::normalizeVec3(&dirVecNorm);
-        dir = {dirVecNorm.x, dirVecNorm.y};
-        pos += dir * stats.speed;
+        transform.dir = {dirVecNorm.x, dirVecNorm.y};
+        transform.pos += transform.dir * stats.speed;
     }
     else{
         if (currentCooldown <= 0){
@@ -33,9 +33,9 @@ void Enemy::Update(Character* player)
         }
     }
 
-    if (dir.x != 0){
+    if (transform.dir.x != 0){
         anim.ResumeAnimation();
-        lastFacing = dir.x.integer();
+        lastFacing = transform.dir.x.integer();
     }else{
         anim.PauseAnimation();
     }
@@ -51,10 +51,10 @@ void Enemy::Draw(int layer)
         anim.InvertX(rect);
     }
     
-    Graphics::Instance().DrawTexturedQuad(tex, pos, size, rect, layer, color);
+    Graphics::Instance().DrawTexturedQuad(texture, transform.pos, transform.size, rect, layer, color);
 }
 
-void Enemy::Attack(Character* character)
+void Enemy::Attack(Player* character)
 {
     // if constexpr melee/ranged
     character->TakeDamage(stats.damage);
@@ -66,7 +66,6 @@ void Enemy::TakeDamage(int16_t amount)
     stats.health -= amount;
     if (stats.health <= 0)
     {
-        alive = false;
         stats.health = 0;
     }
 }

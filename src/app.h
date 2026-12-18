@@ -11,7 +11,7 @@
 #include "core_systems/graphics.h"
 #include "core_systems/gamepad.h"
 
-#include "in_testing/signal.h"
+#include "core_systems/signal.h"
 
 class RootScene: public psyqo::Scene
 {

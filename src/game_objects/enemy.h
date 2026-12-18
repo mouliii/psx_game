@@ -12,19 +12,28 @@
 #include "core_systems/asset_manager.h"
 #include "core_systems/graphics.h"
 #include "game_systems/animation.h"
-#include "game_objects/character.h"
+#include "game_objects/player.h"
 
 
-class Enemy : public Character
+class Enemy
 {
 public:
-    Enemy();
+    Enemy() = default;
     ~Enemy();
-    void Update(Character* player);
-    void Draw(int layer) override;
+    void Initialize(const Texture* tex, const Transform& xform, const Animation& anim, const Stats& stats);
+    void Update(Player* player);
+    void Draw(int layer);
     // TODO: projectile
-    void Attack(Character* character) override;
-    void TakeDamage(int16_t amount) override;
+    void Attack(Player* character);
+    void TakeDamage(int16_t amount);
 private:
+    Texture* texture;
+    Transform transform;
     int16_t threshold = 16;
+    Stats stats;
+    uint16_t attackCooldown = 60;
+    uint16_t currentCooldown = 0;
+    Animation anim;
+    int8_t lastFacing = 0;
+    psyqo::Color color{128,128,128};
 };

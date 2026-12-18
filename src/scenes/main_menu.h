@@ -13,7 +13,6 @@
 #include "game_systems/camera.h"
 #include "scenes/game_scene.h"
 #include "scenes/loading_screen.h"
-#include "scenes/test_scene.h"
 #include "game_systems/menu_object.h"
 
 class GameScene;
@@ -39,7 +38,6 @@ public:
     uint16_t nMenuElements;
     int16_t lastPressedButton = 0;
     GameScene* gameScene;
-    TestScene* testScene;
     LoadingScreenScene* loadScene;
     bool hackyResumeToGame = false;
     bool hackyResumeToTest = false;

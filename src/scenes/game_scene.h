@@ -19,7 +19,7 @@
 #include "game_systems/collider.h"
 #include "game_systems/ui.h"
 #include "game_systems/menu_object.h"
-#include "game_objects/enemy_maker.h"
+#include "game_systems/enemy_maker.h"
 #include "game_objects/chest.h"
 #include "game_objects/coin.h"
 

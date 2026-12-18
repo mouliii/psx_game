@@ -1,31 +1,26 @@
 #pragma once
 
+#include "psyqo/gpu.hh"
+#include "psyqo/primitives.hh"
+#include "psyqo/advancedpad.hh"
+#include "psyqo/primitives/common.hh"
+#include "psyqo/soft-math.hh"
+
+#include "core_systems/asset_manager.h"
 #include "core_systems/graphics.h"
-#include "psyqo/vector.hh"
-
-#include "game_objects/character.h"
 #include "game_systems/animation.h"
-#include "core_systems/primitives.h"
+#include "game_systems/entity_components.h"
 
-// projectile specific struct
-
-class Projectile : public Character
+class Projectile
 {
 public:
-    Projectile() = default;
-    ~Projectile() override;
-    // copy constructor
-    void Setup(Texture* tex, const psyqo::Vec2 pos, const psyqo::Vec2 dir, const psyqo::Vertex size, const Animation anim, const Stats& stats, const int16_t maxDistance, const uint16_t maxPiercing );
-    void Update() override;
-    void Draw(int layer) override;
-    void Attack(Character* character) override;
-    void TakeDamage(int16_t amount) override;
+    Projectile();
+    ~Projectile();
+    void Update();
+    void Draw(int layer);
 public:
-    bool alive = true;
-    uint16_t nPierced = 0;
-    uint16_t maxPiercing = 1;
-    int16_t maxDistance;
-    psyqo::Vec2 startPos;
-    TexturedQuad sprite;
-    eastl::vector<Character*> piercedEnemies;
+    Texture* texture;
+    psyqo::Vec2 dir{0,0};
+    psyqo::Vec2 pos;
+    psyqo::FixedPoint<> speed;
 };
