@@ -92,7 +92,6 @@ void Player2::HandleAnalogPad()
 
     /* LEFT STICK - MOVEMENT */
     auto len = leftStick.x * leftStick.x + leftStick.y * leftStick.y;
-    //printf("Len %d\n", len.raw());
     if(len > (Gamepad::Instance().leftStickDeadZone * Gamepad::Instance().leftStickDeadZone))
     {
         psyqo::Vec3 dirNormalized = psyqo::Vec3{leftStick.x, leftStick.y, 0};
@@ -101,16 +100,16 @@ void Player2::HandleAnalogPad()
     }
     /* RIGHT STICK - ATTACK */
     len = rightStick.x * rightStick.x + rightStick.y * rightStick.y;
-    //if(len > (Gamepad::Instance().rightStickDeadZone * Gamepad::Instance().rightStickDeadZone))
-    //{
-    //    psyqo::Vec3 dirNormalized = psyqo::Vec3{rightStick.x, rightStick.y, 0};
-    //    psyqo::SoftMath::normalizeVec3(&dirNormalized);
-    //    aimDir = {dirNormalized.x, dirNormalized.y};
-    //    shooting = true;
-    //}
-    //else{
-    //    shooting = false;
-    //}
+    if(len > (Gamepad::Instance().rightStickDeadZone * Gamepad::Instance().rightStickDeadZone))
+    {
+        psyqo::Vec3 dirNormalized = psyqo::Vec3{rightStick.x, rightStick.y, 0};
+        psyqo::SoftMath::normalizeVec3(&dirNormalized);
+        aimDir = {dirNormalized.x, dirNormalized.y};
+        shooting = true;
+    }
+    else{
+        shooting = false;
+    }
 }
 
 void Player2::Draw(int layer)

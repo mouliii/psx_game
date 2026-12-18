@@ -20,7 +20,7 @@ struct Asset
     AssetStr name;
 };
 
-struct Texture : public Asset
+struct Texture final : public Asset
 {
     uint16_t x, y, width, height;
     psyqo::Prim::TPageAttr::ColorMode colorMode;

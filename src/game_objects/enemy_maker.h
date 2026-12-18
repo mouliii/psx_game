@@ -28,5 +28,5 @@ public:
     uint16_t NumberOfEnemies(){return data.size();};
     uint16_t GetCostOfEnemy(EnemyId id){return data[id].cost;};
     Enemy CraftEnemy(EnemyId id);
-    eastl::vector<EnemyData> data;
+    eastl::fixed_vector<EnemyData, EnemyId::Count, false> data;
 };

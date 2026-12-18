@@ -18,4 +18,12 @@ public:
     uint8_t collisionMask = 1;
 };
 
-// Player* player = dynamic_cast<Player*>(func_arg)
+class Character : public Entity
+{
+public:
+    Character() = default;
+    virtual ~Character() = default;
+    // virtual move
+    // virtual attack
+    // virtual takeDmg
+};
