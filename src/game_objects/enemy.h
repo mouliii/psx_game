@@ -20,17 +20,20 @@ class Enemy
 public:
     Enemy() = default;
     ~Enemy();
-    void Initialize(const Texture* tex, const Transform& xform, const Animation& anim, const Stats& stats);
+    void Initialize(Texture* tex, const Transform& xform, const Animation& anim, const Stats& stats);
     void Update(Player* player);
     void Draw(int layer);
     // TODO: projectile
     void Attack(Player* character);
     void TakeDamage(int16_t amount);
+public:
+    bool alive = true;
 private:
     Texture* texture;
     Transform transform;
-    int16_t threshold = 16;
+    int16_t attackRange = 16;
     Stats stats;
+    Collider collider;
     uint16_t attackCooldown = 60;
     uint16_t currentCooldown = 0;
     Animation anim;

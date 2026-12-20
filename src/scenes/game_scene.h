@@ -9,22 +9,15 @@
 
 #include "core_systems/graphics.h"
 #include "core_systems/asset_manager.h"
+#include "game_systems/enemy_maker.h"
 #include "core_systems/gamepad.h"
 #include "game_systems/camera.h"
 #include "game_systems/tilemap.h"
-#include "game_objects/player.h"
-#include "game_objects/enemy.h"
-#include "game_objects/projectile.h"
 #include "core_systems/rng.h"
-#include "game_systems/collider.h"
+#include "game_systems/collision.h"
 #include "game_systems/ui.h"
 #include "game_systems/menu_object.h"
-#include "game_systems/enemy_maker.h"
-#include "game_objects/chest.h"
-#include "game_objects/coin.h"
 
-// TODO: PUSH POP game state
-// and menus
 
 class GameScene: public psyqo::Scene
 {
@@ -51,10 +44,14 @@ public:
     void ReturnToMainMenu();
 private:
     Camera2D camera = Camera2D({Camera2D::CAMERA_OFFSET.x,Camera2D::CAMERA_OFFSET.y});
-    Player player;
-    eastl::vector<Enemy> enemies;
-    eastl::vector<Projectile> projectiles;
     Tilemap tilemap;
+    
+    Player player;
+    EnemyMaker enemyMaker;
+    eastl::fixed_vector<Enemy, 100, false> enemies;
+    eastl::fixed_vector<Projectile, 50, false> playerProjectiles;
+    eastl::fixed_vector<Projectile, 50, false> enemyProjectiles;
+
     unsigned spawnTimer;
     unsigned waveTimer;
     uint32_t spawnPeriod;
@@ -63,7 +60,8 @@ private:
     uint16_t waveBudjet;
     uint16_t waveCostUpPerRound;
     uint16_t currentWave; 
-    Collider collider;
+    CollisionCheck collision;
+
     UI ui;
     GAME_STATE gameState;
     eastl::function<void()> updateFunc;
@@ -75,7 +73,4 @@ private:
     MenuObject storeMenu;
     eastl::vector<MenuObject*> menuStack;
     TexturedQuad cursor;
-    EnemyMaker enemyMaker;
-    Chest chest;
-    eastl::vector<Coin> coins;
 };

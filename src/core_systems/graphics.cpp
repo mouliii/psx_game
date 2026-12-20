@@ -57,7 +57,7 @@ const psyqo::Vertex Graphics::GetScreenCoords(const psyqo::Vec2 pos)
     const int16_t screenY = static_cast<int16_t>((pos.y - m_activeCamera->pos.y).integer() + m_activeCamera->CAMERA_OFFSET.y);
     return psyqo::Vertex({screenX, screenY});
 }
-void Graphics::DrawText(const psyqo::Vec2 pos, const psyqo::Color color, const char *format, ...)
+void Graphics::DrawText(const psyqo::Vec2 pos, const psyqo::Color color, const char* format, ...)
 {
     char buffer[256];
     va_list args;

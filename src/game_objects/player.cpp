@@ -1,31 +1,27 @@
 #include "player.h"
-#include "core_systems/gamepad.h"
 
 Player::Player()
 {
-    stats.health = 100;
-    stats.maxHealth = 100;
-    stats.damage = 10;
-    stats.speed = 2.0;
-
-    texture = AssetManager::Instance().GetTexture("ARCHER.TIM;1", Graphics::Instance().GPU());
-    psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(texture);
-    anim = {(uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5};
-
-    reticle.size = {16,16};
-    reticle.texture = AssetManager::Instance().GetTexture("SPRITES.TIM;1", Graphics::Instance().GPU());
-    reticle.uv = {{10*16, 0}, {16,16}};
 }
 
 Player::~Player()
 {
 }
 
-void Player::Initialize(Texture* tex, const Transform& xform, const Animation& anim, const Stats& stats)
+void Player::Initialize()
 {
-    texture = tex;
-    transform = xform;
-    this->anim = anim;
+    playerTexture = AssetManager::Instance().GetTexture("ARCHER.TIM;1", Graphics::Instance().GPU());
+    psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(playerTexture);
+    anim = Animation((uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5);
+    transform = Transform{.pos{150,100}, .dir{0,0}, .size{16,16}};
+    stats = Stats{.health = 200, .maxHealth = 200, .damage = 70, .speed = 1.5};
+
+    Texture* reticleTex = AssetManager::Instance().GetTexture("SPRITES.TIM;1", Graphics::Instance().GPU());
+    reticle.texture = reticleTex;
+    reticle.uv = {{playerUV.x + 16 * 10, playerUV.y}, {16,16}};
+
+    collider.owner = this;
+    spawnProjectile = SignalSystem::Instance().GetSignal<Projectile>("plr_spwn_proj");
 }
 
 void Player::Update()
@@ -126,7 +122,7 @@ void Player::Draw(int layer)
     {
         anim.InvertX(rect);
     }
-    Graphics::Instance().DrawTexturedQuad(texture, transform.pos, transform.size, rect, layer, color);
+    Graphics::Instance().DrawTexturedQuad(playerTexture, transform.pos, transform.size, rect, layer, color);
 
     if (shooting)
     {
@@ -138,7 +134,18 @@ void Player::Draw(int layer)
     }
 }
 
-void Player::ShootProjectile()
+void Player::Attack()
 {
-    
+    // spawn proj
 }
+
+void Player::TakeDamage(int16_t amount)
+{
+    stats.health -= amount;
+    if (stats.health <=0)
+    {
+        stats.health = 0;
+        alive = false;
+    }
+}
+

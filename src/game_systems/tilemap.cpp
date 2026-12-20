@@ -85,12 +85,16 @@ void Tilemap::DrawBackground(Graphics &gfx, Camera2D* cam, int layer)
             for (size_t x = topLeftX; x < topRightX; x++)
             {
                 const uint16_t tileIndex = tiles[y * mapWidth + x];
-                tileUV.pos.x = (tileIndex % tileSheetWidth) * tileSize;
-                tileUV.pos.y = (tileIndex / tileSheetWidth) * tileSize;
+                if (tileIndex < 255)
+                {
+                    tileUV.pos.x = (tileIndex % tileSheetWidth) * tileSize;
+                    tileUV.pos.y = (tileIndex / tileSheetWidth) * tileSize;
 
-                psyqo::Vec2 tilePos{mapPosition.x + (x * tileSize), mapPosition.y + (y * tileSize)};
+                    psyqo::Vec2 tilePos{mapPosition.x + (x * tileSize), mapPosition.y + (y * tileSize)};
 
-                gfx.DrawSprite16x16(tileSheet, tilePos, tileUV, layer);
+                    gfx.DrawSprite16x16(tileSheet, tilePos, tileUV, layer);
+                }
+                
             }
         }
     }

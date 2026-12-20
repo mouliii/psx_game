@@ -31,12 +31,6 @@ void MainMenuScene::start(Scene::StartReason reason)
         gameScene = new GameScene();
         pushScene(gameScene);
     }
-    else if(hackyResumeToTest){
-        Gamepad::Instance().GetGamepad().setOnEvent(nullptr);
-        hackyResumeToTest = false;
-        testScene = new TestScene();
-        pushScene(testScene);
-    }
     else
     {
         Graphics::Instance().SetActiveCamera(&camera);

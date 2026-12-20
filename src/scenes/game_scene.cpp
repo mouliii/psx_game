@@ -17,25 +17,9 @@ void GameScene::start(Scene::StartReason reason)
     waveCostUpPerRound = 2;
     currentWave = 0;
     mouli::random::rngSeed = gpu().now();
-    
-    Texture* playerTex = AssetManager::Instance().GetTexture("ARCHER.TIM;1", gpu());
-    psyqo::Vertex playerUV = Graphics::Instance().GetTextureUV(playerTex);
-    Animation anim{(uint16_t)playerUV.x, (uint16_t)playerUV.y, 16, 16, 4, 5};
-    player.Initialize(playerTex, {100,150}, {16,16}, anim, {.health = 200, .damage = 70, .speed = 1.5});
-    player.scene = this;
-    Projectile proj;
-    Animation projAnim{8*16, 0, 16, 16, 2, 3 };
-    proj.Setup(AssetManager::Instance().GetTexture("SPRITES.TIM;1", gpu()), {0,0}, {0,0}, {16,16}, projAnim, {.health = 100, .damage = 10, .speed = 2.0}, 150, 1);
-    player.SetupProjectile(proj);
 
     tilemap.Setup(AssetManager::Instance().GetTexture("TILEMAP.TIM;1", gpu()), AssetManager::Instance().dataStore);
-    enemies.reserve(100);
-    projectiles.reserve(100);
-    enemyMaker.SetupEnemies();
-    Enemy e1 = enemyMaker.CraftEnemy((EnemyId)0);
-    e1.scene = this;
-    e1.pos = {-100,0};
-    enemies.emplace_back(e1);
+    player.Initialize();
     
     pauseMenu.SetTile("PAUSED");
     pauseMenu.pos = {90, 60};
@@ -55,9 +39,10 @@ void GameScene::start(Scene::StartReason reason)
     drawFunc = [this](){DrawGame();};
     updateFunc = [this](){UpdateGame();};
     gameState = GAME_STATE::GAMING;
+    
     uint32_t chestXpos = mouli::random::GetRandom() % tilemap.GetExtents().x; 
     uint32_t chestYpos = mouli::random::GetRandom() % tilemap.GetExtents().y;
-    chest.Initilize({psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))});
+    //chest.Initilize({psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))});
 }
 
 // #define MEASURE_PERFORMANCE
@@ -105,26 +90,26 @@ void GameScene::Draw()
 
 void GameScene::DrawGame()
 {
-    Graphics::Instance().DrawCircle({0,0}, 32, 16);
+    //Graphics::Instance().DrawCircle({0,0}, 32, 16);
     ui.Draw(&player, &camera);
-    Graphics::Instance().DrawText({32,32}, psyqo::Color{255,255,255}, "Hello world \n lol %d\nlul\nxD", 1337);
+    //Graphics::Instance().DrawText({32,32}, psyqo::Color{255,255,255}, "Hello world \n lol %d\nlul\nxD", 1337);
     //Graphics::Instance().DrawText({camera.pos.x - mouli::graphics::SCREEN_WIDTH / 2 + 10, camera.pos.y - mouli::graphics::SCREEN_HEIGHT / 2 + 10}, psyqo::Color{255,255,255}, "Fixed text");
-    for (Projectile& p : projectiles)
-    {
-        p.Draw(3);
-    }
+    //for (Projectile& p : projectiles)
+    //{
+    //    p.Draw(3);
+    //}
     for (Enemy& e : enemies)
     {
         e.Draw(3);
     }
     player.Draw(3);
-    for (size_t i = 0; i < coins.size(); i++)
-    {
-        coins[i].Draw(3);
-    }
-    chest.Draw(3);
+    //for (size_t i = 0; i < coins.size(); i++)
+    //{
+    //    coins[i].Draw(3);
+    //}
+    //chest.Draw(3);
     tilemap.DrawForeground(Graphics::Instance(), &camera, 2);
-    tilemap.DrawBackground(Graphics::Instance(), &camera);
+    //tilemap.DrawBackground(Graphics::Instance(), &camera);
 }
 
 void GameScene::DrawDeathScreen()
@@ -172,102 +157,102 @@ void GameScene::UpdateGame()
 {
     // PLAYER
     player.Update();
-    camera.pos = player.pos;
+    camera.pos = player.transform.pos;
     {
-    const psyqo::Vec2 playerPosCenter = player.pos + psyqo::Vec2(8,8);
+    const psyqo::Vec2 playerPosCenter = player.transform.pos + psyqo::Vec2(8,8);
     const int16_t radius = 8;
-    for (size_t i = 0; i < coins.size(); i++)
-    {
-        const psyqo::Vec2 coinPosCenter = coins[i].pos + psyqo::Vec2(8,8);
-        bool hit = collider.CircleToCircle(playerPosCenter, radius, coinPosCenter, radius);
-        if (hit)
-        {
-            eastl::swap(coins[i], coins.back());
-            coins.pop_back();
-            player.money++;
-        }
-    }
-    psyqo::Vec2 chestPosCenter = chest.pos + psyqo::Vec2(8,8);
-    if (collider.CircleToCircle(playerPosCenter, radius, chestPosCenter, radius))
-    {
-        inStore = true;
-        menuStack.push_back(&storeMenu);
-        updateFunc = [this](){UpdateStoreScreen();};
-        drawFunc = [this](){DraweStoreScreen();};
-        uint32_t chestXpos = mouli::random::GetRandom() % tilemap.GetExtents().x; 
-        uint32_t chestYpos = mouli::random::GetRandom() % tilemap.GetExtents().y;
-        chest.pos = {psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))};
-        gpu().pauseTimer(spawnTimer);
-    }
+    //for (size_t i = 0; i < entityManager.coins.size(); i++)
+    //{
+    //    const psyqo::Vec2 coinPosCenter = coins[i].pos + psyqo::Vec2(8,8);
+    //    bool hit = collider.CircleToCircle(playerPosCenter, radius, coinPosCenter, radius);
+    //    if (hit)
+    //    {
+    //        eastl::swap(coins[i], coins.back());
+    //        coins.pop_back();
+    //        player.money++;
+    //    }
+    //}
+    //psyqo::Vec2 chestPosCenter = chest.pos + psyqo::Vec2(8,8);
+    //if (collider.CircleToCircle(playerPosCenter, radius, chestPosCenter, radius))
+    //{
+    //    inStore = true;
+    //    menuStack.push_back(&storeMenu);
+    //    updateFunc = [this](){UpdateStoreScreen();};
+    //    drawFunc = [this](){DraweStoreScreen();};
+    //    uint32_t chestXpos = mouli::random::GetRandom() % tilemap.GetExtents().x; 
+    //    uint32_t chestYpos = mouli::random::GetRandom() % tilemap.GetExtents().y;
+    //    chest.pos = {psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))};
+    //    gpu().pauseTimer(spawnTimer);
+    //}
     
     }
     
     //TODO: Bounds
-    if (!player.alive)
-    {
-        GameOver();
-        return;
-    }
-    // PROJECTILES
-    for (size_t i = 0; i < projectiles.size();)
-    {
-        projectiles[i].Update();
+    //if (!entityManager.player.alive)
+    //{
+    //    GameOver();
+    //    return;
+    //}
+    //// PROJECTILES
+    //for (size_t i = 0; i < projectiles.size();)
+    //{
+    //    projectiles[i].Update();
 
-        const psyqo::Vec2 projPosCenter = projectiles[i].pos + psyqo::Vec2(8,8);
-        const int16_t radius = 8;
-        for (size_t j = 0; j < enemies.size(); j++)
-        {
-            const psyqo::Vec2 enemyPosCenter = enemies[j].pos + psyqo::Vec2(8,8);
-            bool hit = collider.CircleToCircle(projPosCenter, radius, enemyPosCenter, radius);
-            //Graphics::Instance().DrawCircle(projPosCenter, 8, 6);
-            //Graphics::Instance().DrawCircle(enemyPosCenter, 8, 6, {255,0,0});
-            if (hit)
-            {
-                projectiles[i].Attack(&enemies[j]);
-                if (!projectiles[i].alive)
-                {
-                    break;
-                }
-            }
-        }
-        if (!projectiles[i].alive)
-        {
-            eastl::swap(projectiles[i], projectiles.back());
-            projectiles.pop_back();
-        }
-        else{
-            i++;
-        }
-    }
-    // ENEMIES
-    if (enemies.empty())
-    {
-        SpawnNewWave();
-    }
-    
-    for (size_t i = 0; i < enemies.size(); )
-    {
-        if (enemies[i].alive)
-        {
-            enemies[i].Update(&player);
-            i++;
-        }
-        else
-        {
-            Coin coin;
-            coin.Initialize(enemies[i].pos);
-            coins.emplace_back(coin);
+//    //    const psyqo::Vec2 projPosCenter = projectiles[i].pos + psyqo::Vec2(8,8);
+    //    const int16_t radius = 8;
+    //    for (size_t j = 0; j < enemies.size(); j++)
+    //    {
+    //        const psyqo::Vec2 enemyPosCenter = enemies[j].pos + psyqo::Vec2(8,8);
+    //        bool hit = collider.CircleToCircle(projPosCenter, radius, enemyPosCenter, radius);
+    //        //Graphics::Instance().DrawCircle(projPosCenter, 8, 6);
+    //        //Graphics::Instance().DrawCircle(enemyPosCenter, 8, 6, {255,0,0});
+    //        if (hit)
+    //        {
+    //            projectiles[i].Attack(&enemies[j]);
+    //            if (!projectiles[i].alive)
+    //            {
+    //                break;
+    //            }
+    //        }
+    //    }
+    //    if (!projectiles[i].alive)
+    //    {
+    //        eastl::swap(projectiles[i], projectiles.back());
+    //        projectiles.pop_back();
+    //    }
+    //    else{
+    //        i++;
+    //    }
+    //}
+    //// ENEMIES
+    //if (enemies.empty())
+    //{
+    //    SpawnNewWave();
+    //}
+    //
+    //for (size_t i = 0; i < enemies.size(); )
+    //{
+    //    if (enemies[i].alive)
+    //    {
+    //        enemies[i].Update(&player);
+    //        i++;
+    //    }
+    //    else
+    //    {
+    //        Coin coin;
+    //        coin.Initialize(enemies[i].pos);
+    //        coins.emplace_back(coin);
 
-            eastl::swap(enemies[i], enemies.back());
-            enemies.pop_back();
-        }
-    }
-    for (size_t i = 0; i < coins.size(); i++)
-    {
-        coins[i].Update();
-    }
-    
-    chest.Update();
+//    //        eastl::swap(enemies[i], enemies.back());
+    //        enemies.pop_back();
+    //    }
+    //}
+    //for (size_t i = 0; i < coins.size(); i++)
+    //{
+    //    coins[i].Update();
+    //}
+    //
+    //chest.Update();
 }
 
 void GameScene::UpdatePaused()
@@ -344,44 +329,44 @@ void GameScene::InputEvents(const psyqo::AdvancedPad::Event &event)
 
 void GameScene::SpawnNewEnemies()
 {
-    if (waveBudjet <= 0)
-    {
-        waveTimer = gpu().armTimer(gpu().now() + wavePeriod, [this](uint32_t) { SpawnNewWave(); });
-        gpu().pauseTimer(spawnTimer);
-        return;
-    }
-    
-    if (enemies.size() >= 100)
-    {
-        return;
-    }
-    Enemy newEnemy;
-    while (true)
-    {
-        uint16_t randEnemy = mouli::random::GetRandom() % (enemyMaker.NumberOfEnemies() - 1);
-        uint16_t enemyCost = enemyMaker.GetCostOfEnemy((EnemyId)randEnemy);
-        if (enemyCost <= waveBudjet)
-        {
-            waveBudjet -= enemyCost;
-            newEnemy = enemyMaker.CraftEnemy((EnemyId)randEnemy);
-            newEnemy.scene = this;
-            break;
-        }
-    }
-    // randomize which side then offset
-    // or circle
-    //using namespace psyqo::trig_literals; //2.0_pi
-    int32_t fixedNumber = (mouli::random::GetRandom() % 4096) * 2 - 4096;
-    int32_t wholePart = fixedNumber >> 12;
-    int32_t fracPart = fixedNumber & 0xfff;
-    psyqo::FixedPoint<> pi(wholePart, fracPart);
-    psyqo::Angle angle(pi);
-    psyqo::Vec2 pos;
-    pos.x = mouli::trig.cos(angle) * mouli::graphics::SCREEN_WIDTH / 2;
-    pos.y = mouli::trig.sin(angle) * mouli::graphics::SCREEN_WIDTH / 2;
-    pos += player.pos;
-    newEnemy.SetPosition(pos);
-    enemies.push_back(newEnemy);
+    //if (waveBudjet <= 0)
+    //{
+    //    waveTimer = gpu().armTimer(gpu().now() + wavePeriod, [this](uint32_t) { SpawnNewWave(); });
+    //    gpu().pauseTimer(spawnTimer);
+    //    return;
+    //}
+    //
+    //if (enemies.size() >= 100)
+    //{
+    //    return;
+    //}
+    //Enemy newEnemy;
+    //while (true)
+    //{
+    //    uint16_t randEnemy = mouli::random::GetRandom() % (enemyMaker.NumberOfEnemies() - 1);
+    //    uint16_t enemyCost = enemyMaker.GetCostOfEnemy((EnemyId)randEnemy);
+    //    if (enemyCost <= waveBudjet)
+    //    {
+    //        waveBudjet -= enemyCost;
+    //        newEnemy = enemyMaker.CraftEnemy((EnemyId)randEnemy);
+    //        newEnemy.scene = this;
+    //        break;
+    //    }
+    //}
+    //// randomize which side then offset
+    //// or circle
+    ////using namespace psyqo::trig_literals; //2.0_pi
+    //int32_t fixedNumber = (mouli::random::GetRandom() % 4096) * 2 - 4096;
+    //int32_t wholePart = fixedNumber >> 12;
+    //int32_t fracPart = fixedNumber & 0xfff;
+    //psyqo::FixedPoint<> pi(wholePart, fracPart);
+    //psyqo::Angle angle(pi);
+    //psyqo::Vec2 pos;
+    //pos.x = mouli::trig.cos(angle) * mouli::graphics::SCREEN_WIDTH / 2;
+    //pos.y = mouli::trig.sin(angle) * mouli::graphics::SCREEN_WIDTH / 2;
+    //pos += player.pos;
+    //newEnemy.SetPosition(pos);
+    //enemies.push_back(newEnemy);
 }
 
 void GameScene::SpawnNewWave()
@@ -391,11 +376,6 @@ void GameScene::SpawnNewWave()
     spawnPeriod = newPeriod.integer();
     gpu().changeTimerPeriod(spawnTimer, spawnPeriod, true);
     gpu().resumeTimer(spawnTimer);
-}
-
-void GameScene::SpawnProjectile(const Projectile projectile)
-{
-    projectiles.push_back(projectile);
 }
 
 void GameScene::GameOver()
@@ -410,23 +390,6 @@ void GameScene::GameOver()
 
 void GameScene::StartNewGame()
 {
-    using namespace psyqo::timer_literals;
-    player.pos = {100,150};
-    player.stats = {.health = 100, .damage = 70, .speed = 1.5};
-    player.alive = true;
-    player.money = 0;
-    enemies.clear();
-    projectiles.clear();
-    coins.clear();
-    spawnPeriod = 1_s;
-    spawnTimer = gpu().armPeriodicTimer(spawnPeriod, [this](uint32_t) { SpawnNewEnemies(); });
-    updateFunc = [this](){UpdateGame();};
-    drawFunc =[this](){DrawGame();};
-    gameState = GAME_STATE::GAMING;
-    menuStack.pop_back();
-    uint32_t chestXpos = mouli::random::GetRandom() % tilemap.GetExtents().x; 
-    uint32_t chestYpos = mouli::random::GetRandom() % tilemap.GetExtents().y;
-    chest.pos = {psyqo::Vec2(psyqo::FixedPoint<>(chestXpos,0), psyqo::FixedPoint<>(chestYpos,0))};
 }
 
 void GameScene::ReturnToMainMenu()

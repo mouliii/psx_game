@@ -14,8 +14,8 @@
 class Projectile
 {
 public:
-    Projectile();
-    ~Projectile();
+    Projectile() = default;
+    ~Projectile() = default;
     void Update();
     void Draw(int layer);
 public:

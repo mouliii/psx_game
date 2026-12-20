@@ -16,7 +16,7 @@ void UI::Draw(const Player* player, const Camera2D* camera)
         const psyqo::FixedPoint<> playerHpPercentage = psyqo::FixedPoint<>(player->stats.health, 0) / psyqo::FixedPoint<>(player->stats.maxHealth, 0);
         const int16_t hpBarLength = (playerHpPercentage * psyqo::FixedPoint<>{16 * (amountOfHpBars + 1)}).integer();
         //printf("hp len: %d, hp: %d\n", hpBarLength, player->stats.health);
-        Graphics::Instance().DrawTexturedQuad(texture, screenSpace + psyqo::Vec2{7,4}, psyqo::Vertex{int16_t(hpBarLength),16}, {{0, 4 * 16},{8,8}});
+        Graphics::Instance().DrawTexturedQuad(texture, screenSpace + psyqo::Vec2{7,5}, psyqo::Vertex{int16_t(hpBarLength),16}, {{0, 4 * 16},{8,8}});
     }
     // draw hp bar left
     Graphics::Instance().DrawTexturedQuad(texture, screenSpace, {16,16}, {{0, 5 * 16},{16,16}});

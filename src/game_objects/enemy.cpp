@@ -8,6 +8,7 @@ void Enemy::Initialize(Texture *tex, const Transform &xform, const Animation &an
     texture = tex;
     transform = xform;
     this->anim = anim;
+    collider.owner = this;
 }
 
 void Enemy::Update(Player* player)
@@ -20,7 +21,7 @@ void Enemy::Update(Player* player)
     const psyqo::Vec2 deltaPos = player->transform.pos - transform.pos;
     const int32_t distSq = deltaPos.x.integer() * deltaPos.x.integer() + deltaPos.y.integer() * deltaPos.y.integer();
 
-    if (distSq > (threshold * threshold))
+    if (distSq > (attackRange * attackRange))
     {
         psyqo::Vec3 dirVecNorm{deltaPos.x, deltaPos.y, 0};
         psyqo::SoftMath::normalizeVec3(&dirVecNorm);
