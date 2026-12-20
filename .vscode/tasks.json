@@ -37,7 +37,7 @@
       "label": "Rebuild CD",
       "type": "shell",
       // ..\\..\\mkpsxiso-2.20-win64\\mkpsxiso.exe make BUILD=Debug
-      "command": "taskkill /IM pcsx-redux.main /F; make; ..\\..\\mkpsxiso-2.20-win64\\mkpsxiso.exe iso.xml -y; F:\\ps_emu\\ps1emut\\psx-redux\\pcsx-redux.exe"
+      "command": "taskkill /IM pcsx-redux.main /F; make BUILD=Debug; ..\\..\\mkpsxiso-2.20-win64\\mkpsxiso.exe iso.xml -y; F:\\ps_emu\\ps1emut\\psx-redux\\pcsx-redux.exe"
     }
   ]
 }

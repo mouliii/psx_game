@@ -17,8 +17,10 @@ void Player::Initialize()
     stats = Stats{.health = 200, .maxHealth = 200, .damage = 70, .speed = 1.5};
 
     Texture* reticleTex = AssetManager::Instance().GetTexture("SPRITES.TIM;1", Graphics::Instance().GPU());
+    psyqo::Vertex reticleUv = Graphics::Instance().GetTextureUV(reticleTex);
     reticle.texture = reticleTex;
-    reticle.uv = {{playerUV.x + 16 * 10, playerUV.y}, {16,16}};
+    reticle.uv = {{reticleUv.x + 16 * 10, reticleUv.y}, {16,16}};
+    reticle.size = {16,16};
 
     collider.owner = this;
     spawnProjectile = SignalSystem::Instance().GetSignal<Projectile>("plr_spwn_proj");

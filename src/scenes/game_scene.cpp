@@ -109,7 +109,7 @@ void GameScene::DrawGame()
     //}
     //chest.Draw(3);
     tilemap.DrawForeground(Graphics::Instance(), &camera, 2);
-    //tilemap.DrawBackground(Graphics::Instance(), &camera);
+    tilemap.DrawBackground(Graphics::Instance(), &camera);
 }
 
 void GameScene::DrawDeathScreen()
