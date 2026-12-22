@@ -6,7 +6,6 @@
 // TODO: Rename to AnimationPlayer and have Animation struct.
 // pAnim -> Update(Animation*);
 // Animation CreateAnimation(uint16_t vramX, uint16_t vramY, uint16_t width, uint16_t height, uint16_t nFrames, uint16_t holdTimeInFrames);
-// store tex* ?
 
 class Animation
 {

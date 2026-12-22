@@ -10,9 +10,11 @@
     #include "psyqo/fragments.hh"
     #include "psyqo/ordering-table.hh"
     #include "psyqo/bump-allocator.hh"
-    #include "asset_manager.h"
-    #include "../game_systems/camera.h"
-    #include "core_systems/primitives.h"
+
+    #include "core_systems/primitives.h" // TODO <- delete
+    #include "core_systems/asset_manager.h"
+    #include "game_systems/camera.h"
+    #include "game_systems/entity_components.h"
 
     //#include "../player/player.h"
 // INFO: psyqo::Fragments::FixedFragment<psyqo::Prim::Sprite16x16, MAX_TILES>
@@ -45,8 +47,13 @@ public:
     const psyqo::Vertex GetScreenCoords(const psyqo::Vec2 pos);
     void DrawText(const psyqo::Vec2 pos, const psyqo::Color color, const char* format, ...);
     psyqo::Vertex GetTextureUV(Texture* texture);
+    void DrawTexturedQuad(const Texture* texture, const Transform& xform, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
+    void DrawTexturedQuadRotated(const Texture* texture, const Transform& xform, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
+
+    // TODO: to be delted vvvvvvvvvv
     void DrawTexturedQuad(const Texture* texture, const psyqo::Vec2 pos, const psyqo::Vertex size, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
     void DrawTexturedQuad(const TexturedQuad& quad, uint16_t otEntry);
+    // ^^^^^^^^^^^^^^^^^^^^^^^^^
     void SetTpage(const Texture* texture, uint16_t otEntry);
     // Sprites do not include TPage!
     void DrawSprite16x16(const Texture* texture, const psyqo::Vec2 pos, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
@@ -63,7 +70,7 @@ private:
     Texture* fontTexture;
 
     static constexpr uint16_t OT_SIZE = 10;
-    static constexpr uint32_t PRIM_BUF_SIZE = 400000;
+    static constexpr uint32_t PRIM_BUF_SIZE = 64000;
 
     psyqo::OrderingTable<OT_SIZE> m_orderingTables[2];
     psyqo::BumpAllocator<PRIM_BUF_SIZE> m_primitiveBuffers[2];

@@ -22,8 +22,8 @@ void Graphics::BeginFrame() {
     // The [OT] table is automatically cleared by the `GPU` class after it has been sent to the GPU
 
     auto& clear = m_primitiveBuffers[m_parity].allocateFragment<psyqo::Prim::FastFill>();
-    //m_gpu.getNextClear(clear.primitive, clearColor); // examples/discord use this, it clears my wrong render buffer ???? 
-    m_gpu.getClear(clear.primitive, clearColor);
+    m_gpu.getNextClear(clear.primitive, clearColor);
+    //m_gpu.getClear(clear.primitive, clearColor);
     m_gpu.chain(clear);
     //m_orderingTables[m_parity].insert(clear, OT_SIZE - 1);
 }
@@ -31,7 +31,7 @@ void Graphics::BeginFrame() {
 void Graphics::EndFrame()
 {
     m_gpu.chain(m_orderingTables[m_parity]);
-    m_gpu.sendChain();
+    //m_gpu.sendChain();
 }
 // TODO: make own text drawing system then put this to EndFrame();
 void Graphics::SubmitOT()
@@ -110,6 +110,83 @@ psyqo::Vertex Graphics::GetTextureUV(Texture *texture)
     int16_t uvy = texture->y - TPageVramY;
 
     return {uvx, uvy};
+}
+
+void Graphics::DrawTexturedQuad(const Texture* texture, const Transform& xform, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128})
+{
+    psyqo::Kernel::assert(texture != nullptr, "Texture is null pointer");
+    auto& texQuad = m_primitiveBuffers[m_parity].allocateFragment<psyqo::Prim::TexturedQuad>();
+    psyqo::Vertex screenPos = GetScreenCoords(xform.pos);
+    
+    psyqo::PrimPieces::ClutIndex clutIndex(texture->clutX, texture->clutY);
+    psyqo::PrimPieces::TPageAttr tPage;
+    tPage.setPageX(texture->x / TPAGE_WIDTH);
+    tPage.setPageY(texture->y / TPAGE_HEIGHT);
+    tPage.set(texture->colorMode);
+    texQuad.primitive.clutIndex = clutIndex;
+    texQuad.primitive.tpage = tPage;
+    texQuad.primitive.pointA = {screenPos.x, screenPos.y};
+    texQuad.primitive.pointB = {static_cast<int16_t>(screenPos.x + xform.size.x), screenPos.y};
+    texQuad.primitive.pointC = {screenPos.x, static_cast<int16_t>(screenPos.y + xform.size.y)};
+    texQuad.primitive.pointD = {static_cast<int16_t>(screenPos.x + xform.size.x), static_cast<int16_t>(screenPos.y + xform.size.y)};
+    texQuad.primitive.uvA = psyqo::PrimPieces::UVCoords({static_cast<uint8_t>(uv.pos.x), static_cast<uint8_t>(uv.pos.y)});
+    texQuad.primitive.uvB = psyqo::PrimPieces::UVCoords({static_cast<uint8_t>(uv.pos.x + uv.size.x), static_cast<uint8_t>(uv.pos.y)});
+    texQuad.primitive.uvC = psyqo::PrimPieces::UVCoordsPadded({static_cast<uint8_t>(uv.pos.x), static_cast<uint8_t>(uv.pos.y + uv.size.y)});
+    texQuad.primitive.uvD = psyqo::PrimPieces::UVCoordsPadded({static_cast<uint8_t>(uv.pos.x + uv.size.x), static_cast<uint8_t>(uv.pos.y + uv.size.y)});
+    texQuad.primitive.setColor(color);
+
+    m_orderingTables[m_parity].insert(texQuad, otEntry);
+}
+
+void Graphics::DrawTexturedQuadRotated(const Texture *texture, const Transform &xform, const psyqo::Rect uv, uint16_t otEntry, psyqo::Color color)
+{
+    psyqo::Kernel::assert(texture != nullptr, "Texture is null pointer");
+    auto& texQuad = m_primitiveBuffers[m_parity].allocateFragment<psyqo::Prim::TexturedQuad>();
+    psyqo::Vertex screenPos = GetScreenCoords(xform.pos);
+
+    psyqo::PrimPieces::ClutIndex clutIndex(texture->clutX, texture->clutY);
+    psyqo::PrimPieces::TPageAttr tPage;
+    tPage.setPageX(texture->x / TPAGE_WIDTH);
+    tPage.setPageY(texture->y / TPAGE_HEIGHT);
+    tPage.set(texture->colorMode);
+    texQuad.primitive.clutIndex = clutIndex;
+    texQuad.primitive.tpage = tPage;
+    texQuad.primitive.uvA = psyqo::PrimPieces::UVCoords({static_cast<uint8_t>(uv.pos.x), static_cast<uint8_t>(uv.pos.y)});
+    texQuad.primitive.uvB = psyqo::PrimPieces::UVCoords({static_cast<uint8_t>(uv.pos.x + uv.size.x), static_cast<uint8_t>(uv.pos.y)});
+    texQuad.primitive.uvC = psyqo::PrimPieces::UVCoordsPadded({static_cast<uint8_t>(uv.pos.x), static_cast<uint8_t>(uv.pos.y + uv.size.y)});
+    texQuad.primitive.uvD = psyqo::PrimPieces::UVCoordsPadded({static_cast<uint8_t>(uv.pos.x + uv.size.x), static_cast<uint8_t>(uv.pos.y + uv.size.y)});
+    texQuad.primitive.setColor(color);
+    
+    const int16_t halfWidth = xform.size.x / 2;
+    const int16_t halfHeight = xform.size.y / 2;
+    const psyqo::Vec2 centerPos = {psyqo::FixedPoint<>(screenPos.x,0) + halfWidth, psyqo::FixedPoint<>(screenPos.y,0) + halfHeight};
+    const psyqo::Vec2 forwardVec = xform.dir;
+    const psyqo::Vec2 rightVec = { -forwardVec.y, forwardVec.x };
+    const psyqo::Vec2 fw = forwardVec * halfWidth;
+    const psyqo::Vec2 rt = rightVec * halfHeight;
+    psyqo::Vec2 a = centerPos - fw - rt;
+    psyqo::Vec2 b = centerPos + fw - rt;
+    psyqo::Vec2 c = centerPos - fw + rt;
+    psyqo::Vec2 d = centerPos + fw + rt;
+
+    texQuad.primitive.pointA = {(int16_t)a.x.integer(), (int16_t)a.y.integer()};
+    texQuad.primitive.pointB = {(int16_t)b.x.integer(), (int16_t)b.y.integer()};
+    texQuad.primitive.pointC = {(int16_t)c.x.integer(), (int16_t)c.y.integer()};
+    texQuad.primitive.pointD = {(int16_t)d.x.integer(), (int16_t)d.y.integer()};
+
+    m_orderingTables[m_parity].insert(texQuad, otEntry);
+    /* gemini: parempi jos pyöriteään paljon, eli angle += joku vs dir = dir.normalized()
+    const psyqo::Vec2 forwardVec = { trig.cos(xform.angle), trig.sin(xform.angle) };
+    const psyqo::Vec2 rightVec   = { -forwardVec.y, forwardVec.x };
+
+    const psyqo::Vec2 fw = forwardVec * halfWidth;
+    const psyqo::Vec2 rt = rightVec * halfHeight;
+
+    psyqo::Vec2 a = centerPos - fw - rt;
+    psyqo::Vec2 b = centerPos + fw - rt;
+    psyqo::Vec2 c = centerPos - fw + rt;
+    psyqo::Vec2 d = centerPos + fw + rt;
+    */
 }
 
 void Graphics::DrawTexturedQuad(const Texture *texture, const psyqo::Vec2 pos, const psyqo::Vertex size, const psyqo::Rect uv, uint16_t otEntry, psyqo::Color color)

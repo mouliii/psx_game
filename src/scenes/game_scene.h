@@ -60,8 +60,8 @@ private:
     uint16_t waveBudjet;
     uint16_t waveCostUpPerRound;
     uint16_t currentWave; 
+    
     CollisionCheck collision;
-
     UI ui;
     GAME_STATE gameState;
     eastl::function<void()> updateFunc;
