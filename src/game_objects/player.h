@@ -20,7 +20,7 @@ public:
     ~Player();
     void Initialize();
     void Update();
-    void Draw(int layer);
+    void Draw(uint8_t layer);
     void Attack();
     void TakeDamage(int16_t amount);
 private: 
@@ -39,9 +39,10 @@ public:
 private:
     psyqo::Vec2 aimDir;
     bool shooting = false;
-    TexturedQuad reticle;
     int8_t lastFacing = 0;
     Animation anim;
+    Texture* reticleTexture;
+    Transform reticleXform;
     Projectile projectile;
     Signal<Projectile>* spawnProjectile;
 };

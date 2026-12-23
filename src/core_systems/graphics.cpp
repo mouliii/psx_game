@@ -112,7 +112,7 @@ psyqo::Vertex Graphics::GetTextureUV(Texture *texture)
     return {uvx, uvy};
 }
 
-void Graphics::DrawTexturedQuad(const Texture* texture, const Transform& xform, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128})
+void Graphics::DrawTexturedQuad(const Texture* texture, const Transform& xform, const psyqo::Rect& uv, uint8_t otEntry, psyqo::Color color)
 {
     psyqo::Kernel::assert(texture != nullptr, "Texture is null pointer");
     auto& texQuad = m_primitiveBuffers[m_parity].allocateFragment<psyqo::Prim::TexturedQuad>();
@@ -138,7 +138,7 @@ void Graphics::DrawTexturedQuad(const Texture* texture, const Transform& xform, 
     m_orderingTables[m_parity].insert(texQuad, otEntry);
 }
 
-void Graphics::DrawTexturedQuadRotated(const Texture *texture, const Transform &xform, const psyqo::Rect uv, uint16_t otEntry, psyqo::Color color)
+void Graphics::DrawTexturedQuadRotated(const Texture* texture, const Transform& xform, const psyqo::Rect& uv, uint8_t otEntry, psyqo::Color color)
 {
     psyqo::Kernel::assert(texture != nullptr, "Texture is null pointer");
     auto& texQuad = m_primitiveBuffers[m_parity].allocateFragment<psyqo::Prim::TexturedQuad>();

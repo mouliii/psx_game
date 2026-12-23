@@ -47,8 +47,8 @@ public:
     const psyqo::Vertex GetScreenCoords(const psyqo::Vec2 pos);
     void DrawText(const psyqo::Vec2 pos, const psyqo::Color color, const char* format, ...);
     psyqo::Vertex GetTextureUV(Texture* texture);
-    void DrawTexturedQuad(const Texture* texture, const Transform& xform, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
-    void DrawTexturedQuadRotated(const Texture* texture, const Transform& xform, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
+    void DrawTexturedQuad(const Texture* texture, const Transform& xform, const psyqo::Rect& uv, uint8_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
+    void DrawTexturedQuadRotated(const Texture* texture, const Transform& xform, const psyqo::Rect& uv, uint8_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});
 
     // TODO: to be delted vvvvvvvvvv
     void DrawTexturedQuad(const Texture* texture, const psyqo::Vec2 pos, const psyqo::Vertex size, const psyqo::Rect uv, uint16_t otEntry = 0, psyqo::Color color = {.r = 128, .g = 128, .b = 128});

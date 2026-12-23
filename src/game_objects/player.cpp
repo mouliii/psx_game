@@ -18,9 +18,7 @@ void Player::Initialize()
 
     Texture* reticleTex = AssetManager::Instance().GetTexture("SPRITES.TIM;1", Graphics::Instance().GPU());
     psyqo::Vertex reticleUv = Graphics::Instance().GetTextureUV(reticleTex);
-    reticle.texture = reticleTex;
-    reticle.uv = {{reticleUv.x + 16 * 10, reticleUv.y}, {16,16}};
-    reticle.size = {16,16};
+    reticleTexture = reticleTex;
 
     collider.owner = this;
     spawnProjectile = SignalSystem::Instance().GetSignal<Projectile>("plr_spwn_proj");
@@ -117,22 +115,21 @@ void Player::HandleAnalogPad()
     }
 }
 
-void Player::Draw(int layer)
+void Player::Draw(uint8_t layer)
 {
     psyqo::Rect rect = anim.GetFrame();
     if (lastFacing < 0)
     {
         anim.InvertX(rect);
     }
-    Graphics::Instance().DrawTexturedQuad(playerTexture, transform.pos, transform.size, rect, layer, color);
+    Graphics::Instance().DrawTexturedQuad(playerTexture, transform, rect, layer, color);
 
     if (shooting)
     {
-        reticle.position = {transform.pos.x, transform.pos.y};
-        psyqo::Vec2 dp = {aimDir.x * 35, aimDir.y * 35};
-        reticle.position += dp;
+        reticleXform.pos = { transform.pos.x + aimDir.x * 35,transform.pos.y + aimDir.y * 35};
+        reticleXform.dir = aimDir;
         //reticle.angle = 
-        Graphics::Instance().DrawTexturedQuad(reticle, layer);
+        Graphics::Instance().DrawTexturedQuad(reticleTexture, reticleXform, psyqo::Rect{{10 * 16,0},{16,16}}, layer);
     }
 }
 

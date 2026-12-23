@@ -38,7 +38,7 @@ public:
     void InputEvents(const psyqo::AdvancedPad::Event& event);
     void SpawnNewEnemies();
     void SpawnNewWave();
-    void SpawnProjectile(const Projectile projectile);
+    //void SpawnProjectile(const Projectile projectile);
     void GameOver();
     void StartNewGame();
     void ReturnToMainMenu();
